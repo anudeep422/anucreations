@@ -23,3 +23,12 @@ and a mixing/mastering chain finishes the track. Same seed = same music.
 
 A style is a module with `compose(rng, **options) -> Piece`. Adding a genre
 means adding a style; the core does not change.
+
+## Playlist mode (long videos)
+```
+python -m susthira.playlist relaxing --minutes 60 --seed 1 --image cover.jpg
+```
+Writes `*.wav`, `*.mp3`, `*_tracklist.txt` (timestamps to paste into the YouTube
+description as chapters) and, with `--image`, a 1080p still-image `*.mp4`.
+Every piece gets its own seed and variations (key, scale, tempo, instruments);
+add options such as `--key B` to keep them all the same.

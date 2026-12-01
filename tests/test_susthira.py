@@ -70,3 +70,17 @@ def test_adventure_orchestra(minutes):
     allowed = {(note_to_pc("D") + i) % 12 for i in get_scale("harmonic_minor").intervals} | {note_to_pc("C")}
     assert all(n.pitch % 12 in allowed for t in piece.tracks if t.name != "perc" for n in t.notes)
     assert {"horns", "celli", "timpani", "low_brass"} <= {t.name for t in piece.tracks}
+
+
+def test_playlist_joins_pieces_with_chapters(tmp_path):
+    import soundfile as sf
+    from susthira.playlist import make_playlist
+
+    res = make_playlist("kids", total_minutes=2.5, piece_minutes=(0.6, 0.8), seed=3, crossfade=2.0,
+                        out=tmp_path / "pl", mp3=False, progress=lambda *_: None)
+    audio, sr = sf.read(res.wav)
+    assert abs(len(audio) / sr - res.seconds) < 0.01
+    assert len(res.chapters) >= 2 and res.chapters[0].start == 0
+    assert all(b.start - a.start > 10 for a, b in zip(res.chapters, res.chapters[1:]))   # YouTube chapter rule
+    assert res.tracklist.read_text().startswith("00:00 ")
+    assert len({c.title for c in res.chapters}) == len(res.chapters)
