@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Samruddhi · Abundance Atlas</title>
 <meta name="description" content="Abundance wisdom from cultures around the world, the research behind practices that work, and free daily tools: gratitude journal, if-then planner, 21-day challenge and growth calculator.">
-<link rel="canonical" href="https://quote-studio-pro.netlify.app/abundance.html">
 <meta property="og:title" content="Samruddhi · Abundance Atlas">
 <meta property="og:description" content="World wisdom + science + daily tools for creating abundance.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -424,8 +423,8 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 
 <footer>
   <div class="wrap">
-    <span>Samruddhi · Abundance Atlas. Part of <a href="/">Quote Studio Pro</a>.</span>
-    <span>Make an abundance quote → <a href="/">Quote Studio</a> · <a href="/aicaptions.html">AI Captions</a></span>
+    <span>Samruddhi · Abundance Atlas</span>
+    <span class="te">సమృద్ధి — ఉన్నదానితో తృప్తి, కావలసిన దానికై కృషి.</span>
   </div>
 </footer>
 
@@ -454,8 +453,8 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   };
 
   // ---------- WhatsApp share ----------
-  const pageUrl = 'https://quote-studio-pro.netlify.app/abundance.html';
-  function waLink(text){ return 'https://wa.me/?text=' + encodeURIComponent(text + '\n\n🌱 ' + pageUrl); }
+  const pageUrl = /^https?:/.test(location.protocol) ? location.origin + location.pathname : '';
+  function waLink(text){ return 'https://wa.me/?text=' + encodeURIComponent(text + (pageUrl ? '\n\n🌱 ' + pageUrl : '')); }
 
   // ---------- atlas ----------
   const atlas = [
