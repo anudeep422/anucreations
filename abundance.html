@@ -131,6 +131,19 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 .cal .ev b{display:block}
 .cal .ev span{font-size:.88rem;color:var(--muted)}
 .book .by{font-size:.85rem;color:var(--muted);margin-bottom:8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:32px}
+.step .sn{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:10px}
+.step .st{color:var(--gold);font-size:.95rem;font-weight:600}
+.step p{font-size:.93rem;margin:0}
+.budget{margin-top:16px;display:grid;gap:10px}
+.budget .bl{display:flex;justify-content:space-between;font-size:.92rem}
+.budget .bl b{font-family:Fraunces,serif;font-size:1.15rem}
+.budget .bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.budget .bar i{display:block;height:100%}
+.warn{border-color:var(--gold)}
+.warn ul{margin:8px 0 0;padding-left:20px;font-size:.93rem}
+.share{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:600 .8rem Inter,sans-serif;color:var(--green);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;text-decoration:none}
+.share:hover{border-color:var(--green)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);
   padding:10px 18px;border-radius:10px;font-size:.9rem;transition:transform .25s;z-index:50}
 .toast.show{transform:translateX(-50%) translateY(0)}
@@ -146,6 +159,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
       <a href="#science">Science</a>
       <a href="#tools">Daily Tools</a>
       <a href="#challenge">21 Days</a>
+      <a href="#basics">Money Basics</a>
       <a href="#grow">Grow</a>
       <a href="#calendar">Festivals</a>
       <a href="#read">Read</a>
@@ -272,6 +286,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         <div class="row">
           <button class="btn btn-ghost btn-sm" id="affNext">↻ Another one</button>
           <button class="btn btn-primary btn-sm" id="affCopy">Copy</button>
+          <a class="btn btn-ghost btn-sm" id="affShare" target="_blank" rel="noopener">↗ WhatsApp</a>
         </div>
       </div>
 
@@ -323,6 +338,49 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         <p style="color:var(--muted);font-size:.9rem">If you miss a day, just continue. Consistency matters more than perfection.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="basics">
+  <div class="wrap">
+    <div class="eyebrow">Money basics · <span class="te" style="letter-spacing:0">డబ్బు ప్రాథమికాలు</span></div>
+    <h2>Six practical first steps</h2>
+    <p class="lead">Mindset matters, but money needs practical steps too. These six steps are for anyone starting out in India, in order.</p>
+    <div class="steps">
+      <div class="card step"><div class="sn">1</div><div class="te st">ఖర్చుల లెక్క</div><h3>Track where money goes</h3>
+        <p>For one month, write down every rupee you spend. Most people find leaks they never noticed, such as small daily spends, unused subscriptions or impulse buys.</p></div>
+      <div class="card step"><div class="sn">2</div><div class="te st">అత్యవసర నిధి</div><h3>Build an emergency fund</h3>
+        <p>Save 3–6 months of basic expenses in a savings account or FD that you can withdraw quickly. This is what keeps one bad month from turning into a loan.</p></div>
+      <div class="card step"><div class="sn">3</div><div class="te st">బీమా</div><h3>Protect before you invest</h3>
+        <p>Low-cost government cover is available through your bank: <b>PMJJBY</b> gives ₹2 lakh of life cover for ₹436 a year, and <b>PMSBY</b> gives ₹2 lakh of accident cover for ₹20 a year. Eligible families can also get free health cover through <b>Ayushman Bharat (PM-JAY)</b>.</p></div>
+      <div class="card step"><div class="sn">4</div><div class="te st">అప్పుల జాగ్రత్త</div><h3>Get out of costly debt</h3>
+        <p>Pay off the highest-interest loans first, such as credit cards and instant loan apps. Before you borrow, check the lender on RBI's <b>Sachet</b> portal (sachet.rbi.org.in). Never give a loan app access to your contacts or photos.</p></div>
+      <div class="card step"><div class="sn">5</div><div class="te st">పొదుపు</div><h3>Save automatically</h3>
+        <p>Set up an auto-debit on payday so you pay yourself first. Safe government options include a <b>Recurring Deposit</b>, <b>PPF</b> for 15 years, <b>Sukanya Samriddhi</b> for daughters aged 10 or under, and <b>Atal Pension Yojana</b> for unorganised-sector workers.</p></div>
+      <div class="card step"><div class="sn">6</div><div class="te st">నైపుణ్యం</div><h3>Grow your earning power</h3>
+        <p>In the long run, your skills are your biggest asset. One new skill a year, such as spoken English, a computer course or a trade certificate, can raise income more than any scheme.</p></div>
+    </div>
+
+    <div class="tools" style="margin-top:28px">
+      <div class="card">
+        <h3>50-30-20 budget planner</h3>
+        <p style="color:var(--muted);font-size:.9rem;margin:0">A simple starting rule: 50% for needs, 30% for wants, 20% for savings and paying off loans.</p>
+        <label for="bInc">Monthly take-home income (₹)</label><input id="bInc" type="number" min="0" value="25000">
+        <div class="budget" id="bOut"></div>
+      </div>
+      <div class="card warn">
+        <h3>🚨 Spot a money scam</h3>
+        <ul>
+          <li>"Guaranteed double money in 30 days" is <b>always</b> a scam.</li>
+          <li>A bank or RBI will never ask for your OTP, PIN or UPI PIN.</li>
+          <li>You never have to <b>enter a PIN to receive</b> money.</li>
+          <li>Be wary of loan apps that ask for an upfront "processing fee".</li>
+          <li>Pressure to "decide now" is a warning sign.</li>
+        </ul>
+        <p style="margin:12px 0 0"><b>Cheated online?</b> Call <b>1930</b> immediately or report at <b>cybercrime.gov.in</b>. The faster you report, the better the chance of freezing the money.</p>
+      </div>
+    </div>
+    <div class="note">Scheme amounts, rates and eligibility change from time to time. Confirm the details at your bank, post office or the official scheme website before you join. This section is general education, not financial advice.</div>
   </div>
 </section>
 
@@ -395,6 +453,10 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     document.documentElement.dataset.theme = next; store.set('ab_theme', next);
   };
 
+  // ---------- WhatsApp share ----------
+  const pageUrl = 'https://quote-studio-pro.netlify.app/abundance.html';
+  function waLink(text){ return 'https://wa.me/?text=' + encodeURIComponent(text + '\n\n🌱 ' + pageUrl); }
+
   // ---------- atlas ----------
   const atlas = [
     {r:'Asia', place:'India', c:'Ashta Lakshmi', q:'Wealth comes in eight forms.', t:'Lakshmi is worshipped in eight forms (Ashta Lakshmi): Adi (the source), Dhanya (grain), Dhairya (courage), Gaja (royal power), Santana (children), Vijaya (victory), Vidya (knowledge) and Dhana (money). Money is only one of the eight. Diwali puja invites all eight into the home.', p:'Write down your own "eight wealths" and how rich you already are in each.'},
@@ -431,6 +493,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         <blockquote>${a.q}</blockquote>
         <p>${a.t}</p>
         <div class="practice"><b>Try:</b> ${a.p}</div>
+        <a class="share" target="_blank" rel="noopener" href="${waLink(a.c + ' (' + a.place + ')\n"' + a.q + '"\nTry: ' + a.p)}">↗ Share on WhatsApp</a>
       </article>`).join('');
   }
   renderFilters(); renderAtlas();
@@ -452,7 +515,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   ];
   const dayIndex = Math.floor(Date.now()/86400000);
   let ai = dayIndex % aff.length;
-  const showAff = () => { $('affEn').textContent = aff[ai][0]; $('affTe').textContent = aff[ai][1]; };
+  const showAff = () => { $('affEn').textContent = aff[ai][0]; $('affTe').textContent = aff[ai][1]; $('affShare').href = waLink(aff[ai][0] + '\n' + aff[ai][1]); };
   showAff();
   $('affNext').onclick = () => { ai = (ai+1)%aff.length; showAff(); };
   $('affCopy').onclick = async () => {
@@ -543,6 +606,14 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   ];
   $('books').innerHTML = books.map(b=>`<article class="card book"><div class="concept" style="font-family:Fraunces,serif;font-size:1.2rem">${b[0]}</div><div class="by">${b[1]}</div><p style="margin:0">${b[2]}</p></article>`).join('');
 
+  // ---------- 50-30-20 budget ----------
+  function budget(){
+    const inc = Math.max(0, +$('bInc').value || 0);
+    const parts = [['Needs (rent, food, bills, EMIs)', .5, 'var(--ink)'], ['Wants (outings, shopping)', .3, 'var(--gold)'], ['Savings & extra loan payments', .2, 'var(--green)']];
+    $('bOut').innerHTML = parts.map(([n,f,c]) => `<div><div class="bl"><span>${n}</span><b>${inr(inc*f)}</b></div><div class="bar"><i style="width:${f*100}%;background:${c}"></i></div></div>`).join('')
+      + `<p style="font-size:.88rem;color:var(--muted);margin:6px 0 0">Emergency fund target (6 × needs): <b style="color:var(--ink)">${inr(inc*.5*6)}</b>. If 20% isn't possible yet, start with 5% and raise it with every pay rise.</p>`;
+  }
+
   // ---------- growth calculator ----------
   const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
   function calc(){
@@ -556,6 +627,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   }
   ['cAmt','cRate','cYrs'].forEach(id=>$(id).addEventListener('input', calc));
   calc();
+  $('bInc').addEventListener('input', budget); budget();
 })();
 </script>
 </body>
