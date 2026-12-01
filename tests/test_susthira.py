@@ -1,0 +1,45 @@
+import numpy as np
+import pytest
+
+from susthira import compose, generate
+from susthira.theory import diatonic_chord, get_scale, midi, note_to_pc, voice_chord
+
+
+def test_theory_basics():
+    assert midi("C", 4) == 60
+    assert note_to_pc("Bb") == 10
+    major = get_scale("major")
+    assert [diatonic_chord(major, 0, d).symbol for d in range(7)] == ["C", "Dm", "Em", "F", "G", "Am", "Bdim"]
+    assert get_scale("mohanam") is get_scale("bhupali")       # Carnatic alias
+    v = voice_chord(diatonic_chord(major, 0, 0), 55, 72)
+    assert all(p % 12 in (0, 4, 7) for p in v) and 55 <= min(v) and max(v) <= 72
+
+
+@pytest.mark.parametrize("raga", ["yaman", "bhupali", "bhairav", "malkauns"])
+def test_meditation_stays_in_raga(raga):
+    piece = compose("meditation", seed=5, raga=raga, tonic="D", minutes=1)
+    allowed = {(note_to_pc("D") + i) % 12 for i in get_scale(raga).intervals}
+    for t in piece.tracks:
+        if t.name in ("lead", "piano"):
+            assert t.notes and all(n.pitch % 12 in allowed for n in t.notes)
+
+
+@pytest.mark.parametrize("minutes", [1, 3, 5])
+def test_song_length_follows_request(minutes):
+    piece = compose("song", seed=2, mood="happy", minutes=minutes)
+    assert abs(piece.length_seconds - minutes * 60) < max(25, minutes * 60 * 0.2)
+
+
+def test_same_seed_same_music():
+    a = compose("song", seed=9, minutes=1)
+    b = compose("song", seed=9, minutes=1)
+    c = compose("song", seed=10, minutes=1)
+    notes = lambda p: [(n.pitch, round(n.start, 4)) for t in p.tracks for n in t.notes]  # noqa: E731
+    assert notes(a) == notes(b) and notes(a) != notes(c)
+
+
+def test_render_levels():
+    r = generate("song", seed=1, minutes=0.5)
+    assert r.audio.ndim == 2 and r.audio.shape[1] == 2
+    peak_db = 20 * np.log10(np.abs(r.audio).max())
+    assert -1.5 < peak_db <= -0.99                             # limiter ceiling at -1 dBFS
