@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://quote-studio-pro.netlify.app/sitemap.xml
