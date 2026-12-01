@@ -83,7 +83,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;height:58px}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 /* science */
-.sci{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:32px}
+.sci{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:32px}
 .sci .card .num{font-family:Fraunces,serif;font-size:2.2rem;color:var(--green)}
 .sci .cite{font-size:.8rem;color:var(--muted);margin-top:10px}
 .note{margin-top:28px;background:var(--gold-soft);border-radius:14px;padding:16px 18px;font-size:.95rem}
@@ -125,6 +125,12 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 .pillar .ic{font-size:1.6rem}
 footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:28px}
+.cal .ev{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.cal .mo{flex-shrink:0;width:54px;text-align:center;font:700 .75rem Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);background:var(--gold-soft);border-radius:8px;padding:8px 4px}
+.cal .ev b{display:block}
+.cal .ev span{font-size:.88rem;color:var(--muted)}
+.book .by{font-size:.85rem;color:var(--muted);margin-bottom:8px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);
   padding:10px 18px;border-radius:10px;font-size:.9rem;transition:transform .25s;z-index:50}
 .toast.show{transform:translateX(-50%) translateY(0)}
@@ -141,6 +147,8 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
       <a href="#tools">Daily Tools</a>
       <a href="#challenge">21 Days</a>
       <a href="#grow">Grow</a>
+      <a href="#calendar">Festivals</a>
+      <a href="#read">Read</a>
     </div>
     <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode">◐</button>
   </div>
@@ -151,15 +159,16 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     <div class="eyebrow">Abundance Atlas</div>
     <h1>Abundance isn't only what you have. It's what you <em>grow, share and notice.</em></h1>
     <p class="te te-line">సమృద్ధి — ఉన్నదానితో తృప్తి, కావలసిన దానికై కృషి.</p>
-    <p class="lead">Ideas about prosperity from twelve traditions across the world, set next to what research has found about gratitude, planning and generosity. Below them are free tools you can use every day.</p>
+    <p class="lead">Ideas about prosperity from nineteen traditions across the world, set next to what research has found about gratitude, planning and generosity. Below them are free tools you can use every day.</p>
     <div class="cta">
       <a class="btn btn-primary" href="#tools">Start today's practice →</a>
       <a class="btn btn-ghost" href="#atlas">Explore world wisdom</a>
     </div>
     <div class="stats">
-      <div class="stat"><b>12</b><span>traditions from 6 continents</span></div>
-      <div class="stat"><b>5</b><span>research-backed practices</span></div>
+      <div class="stat"><b>19</b><span>traditions from 6 continents</span></div>
+      <div class="stat"><b>10</b><span>research findings</span></div>
       <div class="stat"><b>21</b><span>day challenge</span></div>
+      <div class="stat"><b>13</b><span>abundance festivals</span></div>
     </div>
   </div>
 </header>
@@ -218,6 +227,31 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         <div class="num">📈</div><h3>Compounding</h3>
         <p>Small regular amounts, given time, grow faster than they look. This is plain arithmetic, and you can try it in the calculator below.</p>
         <div class="cite">Mathematics of compound growth</div>
+      </div>
+      <div class="card">
+        <div class="num">💰</div><h3>Money and happiness</h3>
+        <p>Using about 450,000 survey responses, researchers found that for most people happiness keeps rising with income. For the least happy group (roughly 15–20% of people), it levels off around $100,000 a year. Money helps, but it doesn't fix unhappiness.</p>
+        <div class="cite">Killingsworth, Kahneman &amp; Mellers, 2023, <i>PNAS</i></div>
+      </div>
+      <div class="card">
+        <div class="num">⏱️</div><h3>Buying time</h3>
+        <p>Working adults were happier after spending money on something that saved them time, such as paying for a chore, than after buying a material item.</p>
+        <div class="cite">Whillans et al., 2017, <i>PNAS</i></div>
+      </div>
+      <div class="card">
+        <div class="num">🧠</div><h3>Scarcity takes up the mind</h3>
+        <p>Sugarcane farmers in India scored worse on thinking tests before harvest, when money was short, than after it. Money worries use up mental bandwidth. A buffer of savings gives some of that bandwidth back.</p>
+        <div class="cite">Mani, Mullainathan, Shafir &amp; Zhao, 2013, <i>Science</i></div>
+      </div>
+      <div class="card">
+        <div class="num">3.5→11.6%</div><h3>Automatic saving</h3>
+        <p>In the first "Save More Tomorrow" plan, employees agreed in advance to save part of each future pay rise. Their average savings rate more than tripled over 28 months.</p>
+        <div class="cite">Thaler &amp; Benartzi, 2004, <i>Journal of Political Economy</i></div>
+      </div>
+      <div class="card">
+        <div class="num">🎒</div><h3>Experiences over things</h3>
+        <p>People tend to get more lasting happiness from experiences, such as trips, classes and meals with friends, than from material purchases of the same cost.</p>
+        <div class="cite">Van Boven &amp; Gilovich, 2003, <i>JPSP</i></div>
       </div>
     </div>
     <div class="note"><b>An honest note:</b> No mantra or ritual makes money appear by itself. Use the traditions here for meaning and motivation, and pair them with real planning, effort and generosity. Nothing on this page is financial advice.</div>
@@ -312,6 +346,24 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   </div>
 </section>
 
+<section id="calendar">
+  <div class="wrap">
+    <div class="eyebrow">Abundance calendar</div>
+    <h2>Festivals of plenty around the year</h2>
+    <p class="lead">Many cultures set aside days to celebrate harvest, wealth and new beginnings. Exact dates follow lunar or solar calendars and change each year.</p>
+    <div class="cal" id="calList"></div>
+  </div>
+</section>
+
+<section id="read">
+  <div class="wrap">
+    <div class="eyebrow">Go deeper</div>
+    <h2>Books worth reading</h2>
+    <p class="lead">A short reading list mixing timeless wisdom, psychology and practical money habits.</p>
+    <div class="grid" id="books"></div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <span>Samruddhi · Abundance Atlas. Part of <a href="/">Quote Studio Pro</a>.</span>
@@ -345,7 +397,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 
   // ---------- atlas ----------
   const atlas = [
-    {r:'Asia', place:'India', c:'Ashta Lakshmi', q:'Wealth comes in eight forms.', t:'Lakshmi is worshipped in eight forms: grain, courage, knowledge, family, victory, patience, livestock and money. Money is only one of them. Diwali puja invites all eight into the home.', p:'Write down your own "eight wealths" and how rich you already are in each.'},
+    {r:'Asia', place:'India', c:'Ashta Lakshmi', q:'Wealth comes in eight forms.', t:'Lakshmi is worshipped in eight forms (Ashta Lakshmi): Adi (the source), Dhanya (grain), Dhairya (courage), Gaja (royal power), Santana (children), Vijaya (victory), Vidya (knowledge) and Dhana (money). Money is only one of the eight. Diwali puja invites all eight into the home.', p:'Write down your own "eight wealths" and how rich you already are in each.'},
     {r:'Asia', place:'Telugu lands', c:'Sankranti', q:'The harvest is shared, not hoarded.', t:'The harvest festival thanks the sun, the land, the cattle and the family. Grain is shared, homes are decorated with muggulu, and people give to those who come to the door.', p:'Share something you "harvested" this month (money, food, skills) with someone.'},
     {r:'Africa', place:'Southern Africa', c:'Ubuntu', q:'Umuntu ngumuntu ngabantu: a person is a person through other people.', t:'In Ubuntu thinking, prosperity is shared. Your wellbeing is tied to that of your community, so relationships are a form of wealth.', p:'Invest an hour in a relationship today, with no agenda.'},
     {r:'Americas', place:'Andes (Quechua)', c:'Ayni', q:'Today for you, tomorrow for me.', t:'Ayni is sacred reciprocity: communities trade labour and help in turn. Giving keeps the flow of abundance going, and taking without returning breaks it.', p:'Return a favour you have owed for a long time.'},
@@ -356,6 +408,13 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     {r:'Middle East', place:'Jewish tradition', c:'Sameach b\'chelko', q:'Who is rich? One who rejoices in their portion. (Pirkei Avot 4:1)', t:'Wealth is defined by joy in what you have rather than by an amount. Tzedakah, giving as justice, is part of what it means to live well.', p:'Name your "portion" out loud: five things you would never trade.'},
     {r:'Asia', place:'China', c:'Feng Shui & Hongbao', q:'Order invites flow.', t:'Feng Shui holds that a clean, ordered space lets energy (qi) move freely. At Lunar New Year, red envelopes (hongbao) pass luck and money on to the next generation.', p:'Declutter one drawer, desk or corner today.'},
     {r:'Americas', place:'Pacific Northwest', c:'Potlatch', q:'Status is measured by what you give.', t:'In potlatch ceremonies of peoples such as the Kwakwakaʼwakw, hosts gained honour by giving wealth away. Their standing grew with their generosity.', p:'Give something away publicly, or recognise someone else\'s contribution.'},
+    {r:'Middle East', place:'Iran & Central Asia', c:'Nowruz Haft-sin', q:'A new day, a new year, a table of seven.', t:'At Nowruz, the spring new year, families set a haft-sin table of seven items whose names start with the letter "sin". Sabzeh (sprouted grain) stands for renewal and sekkeh (coins) for prosperity.', p:'Sprout a small bowl of seeds as a reminder that growth takes daily care.'},
+    {r:'Africa', place:'Kenya', c:'Harambee', q:'Let us all pull together.', t:'Harambee is Kenya\'s national motto and a tradition of community fundraising. Neighbours pool small amounts to build schools, clinics and roads, or to send a student to university.', p:'Start or join a small group goal where everyone contributes a little.'},
+    {r:'Asia', place:'Philippines', c:'Bayanihan', q:'The whole village carries the house.', t:'The classic image of bayanihan is neighbours lifting a family\'s bamboo house on poles and carrying it to a new place together. It stands for the community spirit of helping without expecting payment.', p:'Help a neighbour with a task that is too heavy for one person.'},
+    {r:'Asia', place:'Sikh tradition', c:'Kirat Karni & Vand Chhakna', q:'Earn honestly, share with others.', t:'Two of the three pillars of Sikh life are Kirat Karni (earning an honest living) and Vand Chhakna (sharing what you have). Many Sikhs practise dasvandh, giving a tenth of their earnings, and the langar serves free meals to anyone who comes.', p:'Decide what share of this month\'s income you will give, and give it.'},
+    {r:'Americas', place:'Haudenosaunee (Iroquois)', c:'Seventh Generation', q:'Consider the impact on the seventh generation.', t:'This principle, widely linked to the Haudenosaunee Confederacy, asks decision-makers to weigh how a choice will affect people seven generations ahead. Abundance is what you leave behind, not only what you use.', p:'Make one decision today with your grandchildren in mind (savings, trees, habits).'},
+    {r:'Oceania', place:'Aotearoa (Māori)', c:'Manaakitanga', q:'Uplifting the mana of others.', t:'Manaakitanga is hospitality, generosity and care for others. A host\'s standing grows by how well guests are looked after, so giving raises both people up.', p:'Host someone, even for tea, and look after them well.'},
+    {r:'Asia', place:'Jain tradition', c:'Aparigraha', q:'Non-possessiveness frees the mind.', t:'Aparigraha, non-attachment, is one of the five great vows of Jainism. Lay followers set limits on what they own, and many Jain merchant communities became known for combining business success with large-scale charity.', p:'Set a personal "enough" number for one category of spending.'},
     {r:'Asia', place:'Buddhist tradition', c:'Dāna & Santuṭṭhi', q:'Contentment is the greatest wealth. (Dhammapada 204)', t:'Dāna, generosity, is the first of the perfections. Santuṭṭhi is contentment. Together they let go of grasping, which is what makes people feel poor.', p:'Do one generous act anonymously.'}
   ];
   const regions = ['All', ...new Set(atlas.map(a=>a.r))];
@@ -385,7 +444,11 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     ['My effort is my wealth.','నా కృషి నా సంపద.'],
     ['Content with what is, working for what is needed.','ఉన్నదానితో తృప్తి, కావలసిన దానికై కృషి.'],
     ['I care for what I have, and it lasts.','నా దగ్గర ఉన్నదాన్ని జాగ్రత్తగా చూసుకుంటాను.'],
-    ['Good people around me are my greatest treasure.','నా చుట్టూ ఉన్న మంచి మనుషులే నా గొప్ప సంపద.']
+    ['Good people around me are my greatest treasure.','నా చుట్టూ ఉన్న మంచి మనుషులే నా గొప్ప సంపద.'],
+    ['I earn honestly and share happily.','నిజాయితీగా సంపాదిస్తాను, సంతోషంగా పంచుకుంటాను.'],
+    ['Small savings today, big freedom tomorrow.','ఈరోజు చిన్న పొదుపు, రేపు పెద్ద స్వేచ్ఛ.'],
+    ['I learn something new every day.','ప్రతి రోజు కొత్తది నేర్చుకుంటాను.'],
+    ['My health is my first wealth.','ఆరోగ్యమే మహాభాగ్యం.']
   ];
   const dayIndex = Math.floor(Date.now()/86400000);
   let ai = dayIndex % aff.length;
@@ -447,6 +510,38 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   }
   $('chReset').onclick = () => { if (confirm('Reset all 21 days?')) { ch = {done:[], sel:0}; store.set('ab_challenge', ch); renderChallenge(); } };
   renderChallenge();
+
+  // ---------- calendar ----------
+  const fests = [
+    ['Jan','Makar Sankranti / Pongal','India: harvest thanksgiving to the sun, the land and the cattle.'],
+    ['Jan–Feb','Lunar New Year','China, Vietnam, Korea and more: red envelopes, family feasts and clearing out the old.'],
+    ['Mar','Nowruz','Iran and Central Asia: the haft-sin table, with sabzeh for renewal and coins for prosperity.'],
+    ['Mar–Apr','Ugadi','Telugu and Kannada new year: ugadi pachadi mixes six tastes to accept every flavour of life.'],
+    ['Apr–May','Akshaya Tritiya','India: "never diminishing". A day for new beginnings, giving and buying gold.'],
+    ['Jun','Inti Raymi','Peru: Inca festival of the sun at the winter solstice, giving thanks for the harvest.'],
+    ['Jul–Aug','Varalakshmi Vratam','South India: women worship Lakshmi for the wellbeing and prosperity of the family.'],
+    ['Aug–Sep','Onam','Kerala: harvest festival remembering King Mahabali\'s age of plenty and equality.'],
+    ['Sep–Oct','Chuseok','Korea: harvest festival with ancestral rites and songpyeon rice cakes.'],
+    ['Sep–Oct','Sukkot','Jewish harvest festival: living in a temporary booth as a reminder of what truly sustains us.'],
+    ['Oct–Nov','Dhanteras & Diwali','India: Lakshmi puja, lamps and new account books for the year.'],
+    ['Nov','Thanksgiving','USA (4th Thursday) and Canada (October): a harvest meal of gratitude.'],
+    ['Dec–Jan','Kwanzaa','African American: seven principles including Ujamaa (cooperative economics).']
+  ];
+  $('calList').innerHTML = fests.map(f=>`<div class="ev"><div class="mo">${f[0]}</div><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join('');
+
+  // ---------- books ----------
+  const books = [
+    ['The Psychology of Money','Morgan Housel, 2020','Short stories about why behaviour matters more than intelligence in building wealth.'],
+    ['Scarcity','Sendhil Mullainathan & Eldar Shafir, 2013','How having too little, of money or time, narrows our thinking, and how to design around it.'],
+    ['Happy Money','Elizabeth Dunn & Michael Norton, 2013','The science of spending: buy experiences, buy time, and invest in others.'],
+    ['Rethinking Positive Thinking','Gabriele Oettingen, 2014','Why dreaming alone falls short, and the WOOP method that works.'],
+    ['Thanks!','Robert Emmons, 2007','A gratitude researcher\'s guide to how thankfulness changes lives.'],
+    ['The Richest Man in Babylon','George S. Clason, 1926','Classic parables: pay yourself first, make money work, and guard against loss.'],
+    ['Your Money or Your Life','Vicki Robin & Joe Dominguez, 1992','Count money as life energy and find your own "enough".'],
+    ['Atomic Habits','James Clear, 2018','Tiny daily changes that compound, in the same spirit as the 21-day challenge above.'],
+    ['Thirukkural, Book II (Porul)','Thiruvalluvar, c. 2,000 years old','Ancient Tamil couplets on ethical wealth, work and governance.']
+  ];
+  $('books').innerHTML = books.map(b=>`<article class="card book"><div class="concept" style="font-family:Fraunces,serif;font-size:1.2rem">${b[0]}</div><div class="by">${b[1]}</div><p style="margin:0">${b[2]}</p></article>`).join('');
 
   // ---------- growth calculator ----------
   const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
