@@ -43,3 +43,12 @@ def test_render_levels():
     assert r.audio.ndim == 2 and r.audio.shape[1] == 2
     peak_db = 20 * np.log10(np.abs(r.audio).max())
     assert -1.5 < peak_db <= -0.99                             # limiter ceiling at -1 dBFS
+
+
+@pytest.mark.parametrize("minutes", [2, 3, 6])
+def test_relaxing_length_and_key(minutes):
+    piece = compose("relaxing", seed=4, key="B", scale="minor", minutes=minutes, second_voice="flute")
+    assert abs(piece.length_seconds - minutes * 60) < 30
+    allowed = {(note_to_pc("B") + i) % 12 for i in get_scale("minor").intervals}
+    assert all(n.pitch % 12 in allowed for t in piece.tracks for n in t.notes)
+    assert {t.name for t in piece.tracks} >= {"piano_rh", "piano_lh", "strings", "second_voice"}

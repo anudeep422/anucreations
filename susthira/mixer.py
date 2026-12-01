@@ -3,7 +3,8 @@ bus compression, loudness normalisation and limiting."""
 from __future__ import annotations
 
 import numpy as np
-from pedalboard import Compressor, HighpassFilter, LowShelfFilter, Pedalboard, Reverb
+from pedalboard import (Compressor, HighpassFilter, HighShelfFilter, LowShelfFilter, Pedalboard,
+                        Reverb)
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 
 from .model import Piece
@@ -13,6 +14,10 @@ PRESETS = {
                  comp_threshold=-16.0, comp_ratio=2.5, target_lufs=-14.0, ceiling_db=-1.0),
     "meditation": dict(room_size=0.92, damping=0.35, reverb_width=1.0, predelay_ms=45,
                        comp_threshold=-22.0, comp_ratio=1.5, target_lufs=-18.0, ceiling_db=-2.0),
+    # warm, spacious piano music: high frequencies rolled off, light compression
+    "relaxing": dict(room_size=0.82, damping=0.6, reverb_width=1.0, predelay_ms=30,
+                     comp_threshold=-24.0, comp_ratio=1.4, target_lufs=-16.0, ceiling_db=-1.5,
+                     high_shelf_db=-9.0, high_shelf_hz=2000),
 }
 
 
@@ -55,6 +60,7 @@ def mix(piece: Piece, stems: dict[str, np.ndarray], sr: int) -> np.ndarray:
 
     master = _process(Pedalboard([
         LowShelfFilter(cutoff_frequency_hz=30, gain_db=-6),
+        HighShelfFilter(cutoff_frequency_hz=p.get("high_shelf_hz", 3500), gain_db=p.get("high_shelf_db", 0.0)),
         Compressor(threshold_db=p["comp_threshold"], ratio=p["comp_ratio"], attack_ms=30, release_ms=250),
     ]), master, sr)
 

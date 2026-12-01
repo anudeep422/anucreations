@@ -33,3 +33,23 @@ def accent_pattern(beat_in_bar: float, beats_per_bar: int = 4) -> int:
     if abs(beat_in_bar - round(beat_in_bar)) < 1e-6:
         return 0
     return -8
+
+
+def rubato(piece: Piece, phrase_beats: float, amount: float = 0.12) -> None:
+    """Expressive timing for the whole piece (all tracks together): each phrase
+    gradually slows towards its end, then the next phrase starts in tempo.
+
+    Local tempo factor inside a phrase of length L is 1 + amount * (x/L)^3, so
+    warped time W(t) = t + amount*L/4 * k + amount * x^4 / (4 L^3),
+    with k = completed phrases and x = position inside the current phrase.
+    """
+    L = phrase_beats
+
+    def warp(t: float) -> float:
+        k, x = divmod(t, L)
+        return t + amount * L / 4 * k + amount * x ** 4 / (4 * L ** 3)
+
+    for track in piece.tracks:
+        for n in track.notes:
+            start, end = warp(n.start), warp(n.end)
+            n.start, n.duration = start, max(0.05, end - start)
