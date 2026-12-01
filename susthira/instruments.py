@@ -52,9 +52,12 @@ INSTRUMENTS: dict[str, Instrument] = {i.key: i for i in [
     _sf("bright_piano", 1, "Bright acoustic piano"),
     _sf("electric_piano", 4, "Electric piano (Rhodes-like)"),
     _sf("celesta", 8, "Celesta"),
+    _sf("glockenspiel", 9, "Glockenspiel (bells)"),
     _sf("music_box", 10, "Music box"),
     _sf("vibraphone", 11, "Vibraphone"),
     _sf("marimba", 12, "Marimba"),
+    _sf("xylophone", 13, "Xylophone"),
+    _sf("tubular_bells", 14, "Tubular bells"),
     # guitars / plucked
     _sf("nylon_guitar", 24, "Nylon-string guitar"),
     _sf("steel_guitar", 25, "Steel-string guitar"),
@@ -111,3 +114,5 @@ class Drum:
     RIDE = 51
     SHAKER = 70  # maracas
     TAMBOURINE = 54
+    COWBELL = 56
+    TRIANGLE = 81

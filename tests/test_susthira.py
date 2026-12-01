@@ -52,3 +52,12 @@ def test_relaxing_length_and_key(minutes):
     allowed = {(note_to_pc("B") + i) % 12 for i in get_scale("minor").intervals}
     assert all(n.pitch % 12 in allowed for t in piece.tracks for n in t.notes)
     assert {t.name for t in piece.tracks} >= {"piano_rh", "piano_lh", "strings", "second_voice"}
+
+
+def test_kids_melody_is_singable_and_in_key():
+    piece = compose("kids", seed=5, key="C", minutes=1.5)
+    mel = [n.pitch for n in piece.track("melody").notes]
+    assert max(mel) - min(mel) <= 16                         # small, singable range
+    allowed = {i for i in get_scale("major").intervals}      # C major
+    assert all(n.pitch % 12 in allowed for t in piece.tracks if t.name != "drums" for n in t.notes)
+    assert abs(piece.length_seconds - 90) < 20

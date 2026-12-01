@@ -18,6 +18,10 @@ PRESETS = {
     "relaxing": dict(room_size=0.82, damping=0.6, reverb_width=1.0, predelay_ms=30,
                      comp_threshold=-24.0, comp_ratio=1.4, target_lufs=-16.0, ceiling_db=-1.5,
                      high_shelf_db=-9.0, high_shelf_hz=2000),
+    # bright, clear and punchy for children's music
+    "kids": dict(room_size=0.4, damping=0.5, reverb_width=0.9, predelay_ms=15,
+                 comp_threshold=-18.0, comp_ratio=2.0, target_lufs=-14.0, ceiling_db=-1.0,
+                 high_shelf_db=1.5, high_shelf_hz=5000),
 }
 
 
