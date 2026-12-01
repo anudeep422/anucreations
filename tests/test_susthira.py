@@ -61,3 +61,12 @@ def test_kids_melody_is_singable_and_in_key():
     allowed = {i for i in get_scale("major").intervals}      # C major
     assert all(n.pitch % 12 in allowed for t in piece.tracks if t.name != "drums" for n in t.notes)
     assert abs(piece.length_seconds - 90) < 20
+
+
+@pytest.mark.parametrize("minutes", [1.5, 2, 4])
+def test_adventure_orchestra(minutes):
+    piece = compose("adventure", seed=8, key="D", minutes=minutes)
+    assert abs(piece.length_seconds - minutes * 60) < 30
+    allowed = {(note_to_pc("D") + i) % 12 for i in get_scale("harmonic_minor").intervals} | {note_to_pc("C")}
+    assert all(n.pitch % 12 in allowed for t in piece.tracks if t.name != "perc" for n in t.notes)
+    assert {"horns", "celli", "timpani", "low_brass"} <= {t.name for t in piece.tracks}

@@ -22,6 +22,9 @@ PRESETS = {
     "kids": dict(room_size=0.4, damping=0.5, reverb_width=0.9, predelay_ms=15,
                  comp_threshold=-18.0, comp_ratio=2.0, target_lufs=-14.0, ceiling_db=-1.0,
                  high_shelf_db=1.5, high_shelf_hz=5000),
+    # big concert hall for orchestral music
+    "orchestral": dict(room_size=0.85, damping=0.45, reverb_width=1.0, predelay_ms=25,
+                       comp_threshold=-18.0, comp_ratio=2.0, target_lufs=-14.0, ceiling_db=-1.0),
 }
 
 

@@ -5,7 +5,7 @@ real recorded instrument samples (FluidR3 GM SoundFont, MIT licence) play them,
 and a mixing/mastering chain finishes the track. Same seed = same music.
 
 ## Use
-- **Colab:** open `Susthira_Music_Studio.ipynb`, run cell 1, then cell 2 (meditation), 3 (song), 4 (relaxing piano) or 5 (kids).
+- **Colab:** open `Susthira_Music_Studio.ipynb`, run cell 1, then cell 2 (meditation), 3 (song), 4 (relaxing piano), 5 (kids) or 6 (epic adventure orchestra).
 - **Command line:**
   ```
   apt-get install -y fluidsynth fluid-soundfont-gm ffmpeg
@@ -19,7 +19,7 @@ and a mixing/mastering chain finishes the track. Same seed = same music.
 | Layer | Modules |
 |---|---|
 | Core (any music) | `model` `theory` `rng` `instruments` `performer` `render` `mixer` `export` `textures` |
-| Styles (plug-ins) | `styles/meditation.py`, `styles/song.py`, `styles/relaxing.py`, `styles/kids.py`, registered in `styles/__init__.py` |
+| Styles (plug-ins) | `styles/meditation.py`, `styles/song.py`, `styles/relaxing.py`, `styles/kids.py`, `styles/adventure.py`, registered in `styles/__init__.py` |
 
 A style is a module with `compose(rng, **options) -> Piece`. Adding a genre
 means adding a style; the core does not change.

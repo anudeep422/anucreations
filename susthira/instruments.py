@@ -70,10 +70,22 @@ INSTRUMENTS: dict[str, Instrument] = {i.key: i for i in [
     _sf("bass", 33, "Electric bass (finger)"),
     # strings / voices
     _sf("violin", 40, "Violin"),
+    _sf("viola", 41, "Viola"),
     _sf("cello", 42, "Cello"),
+    _sf("contrabass", 43, "Contrabass"),
+    _sf("tremolo_strings", 44, "Tremolo strings"),
+    _sf("pizzicato", 45, "Pizzicato strings"),
+    _sf("timpani", 47, "Timpani"),
     _sf("strings", 48, "String ensemble"),
     _sf("slow_strings", 49, "Slow string ensemble"),
     _sf("choir", 52, "Choir 'aah'"),
+    _sf("orchestra_hit", 55, "Orchestra hit"),
+    # brass
+    _sf("trumpet", 56, "Trumpet"),
+    _sf("trombone", 57, "Trombone"),
+    _sf("tuba", 58, "Tuba"),
+    _sf("french_horn", 60, "French horn"),
+    _sf("brass", 61, "Brass section"),
     # winds
     _sf("flute", 73, "Flute (used for bansuri lines)"),
     _sf("pan_flute", 75, "Pan flute"),
@@ -100,6 +112,7 @@ def get_instrument(key: str) -> Instrument:
 
 class Drum:
     """General MIDI percussion note numbers."""
+    BASS_DRUM = 35
     KICK = 36
     SIDE_STICK = 37
     SNARE = 38
