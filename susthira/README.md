@@ -47,3 +47,13 @@ pizzicato, harp, flute, trumpet, French horn, trombone, tuba, xylophone,
 marimba, glockenspiel and tubular bells. When installed, these replace the
 FluidR3 versions automatically; drums, choir, sitar and pads stay on FluidR3.
 Please credit: "Instrument samples: VSCO 2 CE and VCSL by Versilian Studios".
+
+## Music videos with rolling images
+```
+python -m susthira.video music.mp3 video.mp4 --style relaxing --title "Quiet Garden" [--images my_pictures/]
+```
+Each picture slowly zooms and drifts and fades into the next (1080p, 24 fps).
+Without `--images`, scenery is painted by code for the style (`scenes.py`: sunset
+mountains, moonlit night, sea, desert, misty forest, Milky Way, lotus lake).
+The Create music workflow makes this MP4 for every track (option "video"), and
+uses a folder of your pictures from `images/` when you name it.

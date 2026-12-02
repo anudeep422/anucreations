@@ -32,6 +32,14 @@ on:
         description: "Title (empty = automatic)"
         type: string
         default: ""
+      video:
+        description: "Make an MP4 video with rolling images (adds ~1 min per 2 min of music)"
+        type: boolean
+        default: true
+      images:
+        description: "Your pictures: a folder in this repo, e.g. images/temple (empty = painted scenery)"
+        type: string
+        default: ""
       extra:
         description: "Extra options, e.g. raga=bhupali  scale=major  mood=happy  bells=xylophone"
         type: string
@@ -47,7 +55,7 @@ concurrency:
 jobs:
   create:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     env:
       STYLE: ${{ inputs.style || 'kids' }}
       KEY: ${{ inputs.key || 'auto' }}
@@ -56,6 +64,8 @@ jobs:
       SEED: ${{ inputs.seed || '0' }}
       TITLE: ${{ inputs.title }}
       EXTRA: ${{ inputs.extra }}
+      VIDEO: ${{ inputs.video || false }}
+      IMAGES: ${{ inputs.images }}
     steps:
       - uses: actions/checkout@v4
 
@@ -100,7 +110,8 @@ jobs:
       - name: Make the music
         run: |
           python tools/make_music.py --style "$STYLE" --key "$KEY" --minutes "$MINUTES" \
-            --playlist "$PLAYLIST" --seed "$SEED" --title "$TITLE" --extra "$EXTRA" --out dist
+            --playlist "$PLAYLIST" --seed "$SEED" --title "$TITLE" --extra "$EXTRA" \
+            --video "$VIDEO" --images "$IMAGES" --out dist
 
       - name: Publish as a GitHub Release
         env:

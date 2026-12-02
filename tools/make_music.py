@@ -20,6 +20,7 @@ from susthira import generate                      # noqa: E402
 from susthira.playlist import TITLE_WORDS, _timestamp, _title, make_playlist  # noqa: E402
 from susthira.rng import Rng                        # noqa: E402
 from susthira.samplelib import get_sampler          # noqa: E402
+from susthira.video import make_video               # noqa: E402
 
 KEY_PARAM = {"relaxing": "key", "kids": "key", "adventure": "key", "fusion": "key", "meditation": "tonic", "song": "tonic"}
 COLOURS = {  # cover gradient (top, bottom)
@@ -84,6 +85,8 @@ def main() -> None:
     ap.add_argument("--playlist", default="false")
     ap.add_argument("--title", default="")
     ap.add_argument("--extra", default="")
+    ap.add_argument("--video", default="true")
+    ap.add_argument("--images", default="")
     ap.add_argument("--out", default="dist")
     a = ap.parse_args()
 
@@ -96,14 +99,21 @@ def main() -> None:
         options[KEY_PARAM.get(a.style, "key")] = a.key
     minutes = max(0.5, min(180.0 if playlist else 10.0, a.minutes))
     real = get_sampler() is not None
+    want_video = str(a.video).lower() == "true"
+    images = a.images.strip() or None
+    if images and not Path(images).is_dir():
+        print(f"Images folder '{images}' not found, using painted scenery")
+        images = None
 
     if playlist:
         title = a.title or f"{LABEL.get(a.style, a.style)} · {int(minutes)} min"
         slug = slugify(title)
         cover = out / "cover.jpg"
         make_cover(cover, a.style, title, f"{int(minutes)} minutes · {LABEL.get(a.style, a.style)}")
-        res = make_playlist(a.style, total_minutes=minutes, seed=seed, out=out / slug, image=cover, **options)
+        res = make_playlist(a.style, total_minutes=minutes, seed=seed, out=out / slug, image=None, **options)
         (out / f"{slug}.wav").unlink(missing_ok=True)       # too large to publish
+        make_video(res.mp3, out / f"{slug}.mp4", style=a.style, seed=seed, title=title,
+                   subtitle=f"{int(minutes)} minutes · {LABEL.get(a.style, a.style)}", images=images)
         seconds = res.seconds
         chapters = res.tracklist.read_text()
         res.tracklist.unlink()
@@ -119,6 +129,10 @@ def main() -> None:
         seconds, chapters = r.seconds, ""
         options = {k: v for k, v in r.piece.settings.items() if k not in ("style", "seed", "minutes")}
         files = [f"{slug}.mp3", f"{slug}.mid", "cover.jpg"]
+        if want_video:
+            make_video(saved["mp3"], out / f"{slug}.mp4", style=a.style, seed=seed, title=title,
+                       subtitle=LABEL.get(a.style, a.style), images=images)
+            files.append(f"{slug}.mp4")
 
     info = {"title": title, "style": a.style, "seed": seed, "seconds": round(seconds, 1), "playlist": playlist,
             "options": options, "real_instruments": real, "files": files}

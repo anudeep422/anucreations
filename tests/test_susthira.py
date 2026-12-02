@@ -135,3 +135,17 @@ def test_fusion_style(minutes):
         long_notes = [n for n in notes if n.duration > 0.3]          # grace notes may sit outside
         assert long_notes and all(n.pitch % 12 in raga for n in long_notes)
     assert {"tanpura", "sitar", "guitar", "drums"} <= {t.name for t in piece.tracks}
+
+
+def test_scenes_and_picture_loading(tmp_path):
+    from PIL import Image
+    from susthira.scenes import H, W, STYLE_SCENES, scenes_for
+    from susthira.video import load_images
+
+    for style in STYLE_SCENES:
+        im = scenes_for(style, 1, seed=3)[0]
+        assert im.size == (W, H) and len(set(im.resize((32, 18)).getdata())) > 20   # a real picture, not flat
+    Image.new("RGB", (800, 1200), (200, 10, 10)).save(tmp_path / "tall.jpg")
+    (tmp_path / "notes.txt").write_text("not a picture")
+    pics = load_images(tmp_path)
+    assert len(pics) == 1 and pics[0].size == (W, H)                                 # cropped to 16:9
