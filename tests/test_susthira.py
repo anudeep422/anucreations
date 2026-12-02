@@ -171,3 +171,13 @@ def test_generate_with_rain_keeps_loudness():
     assert abs(pyln.Meter(r.sample_rate).integrated_loudness(r.audio.astype(float)) - (-14.0)) < 0.5
     assert np.abs(r.audio[: r.sample_rate // 2]).max() > 0                # rain is there before the music
     assert r.piece.settings["nature"] == "rain"
+
+
+def test_long_song_form_has_variety():
+    from susthira.styles.song import _form_names
+    names = _form_names(round(5 * 60 / (4 * 60 / 78)))                 # 5 minutes at 78 BPM
+    assert names[0] == "intro" and names[-1] == "outro" and "bridge" in names and "break" in names
+    assert names.index("break") > names.index("chorus")                 # interlude after the first chorus
+    assert names[-2] == "chorus"                                        # ends on a big chorus
+    p = compose("song", seed=27, mood="romantic", tonic="D", minutes=5)
+    assert abs(p.length_seconds - 300) < 20
