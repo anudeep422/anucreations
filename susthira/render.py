@@ -6,6 +6,7 @@ import numpy as np
 
 from .instruments import find_soundfont, get_instrument
 from .model import Piece, Track
+from .samplelib import INSTRUMENT_MAP, SR as SAMPLE_SR, get_sampler
 from .textures import MODELLED
 
 DEFAULT_SR = 44100
@@ -65,16 +66,23 @@ def _render_modelled(track: Track, piece: Piece, sr: int, total: int) -> np.ndar
 
 
 def render_stems(piece: Piece, sr: int = DEFAULT_SR, tail_seconds: float = 6.0,
-                 soundfont: str | None = None) -> dict[str, np.ndarray]:
-    """Render every track separately; all stems have the same length."""
+                 soundfont: str | None = None, real_samples: bool = True) -> dict[str, np.ndarray]:
+    """Render every track separately; all stems have the same length.
+
+    Instruments available in the installed VSCO/VCSL library (samplelib) use
+    those recordings; everything else uses the FluidR3 SoundFont."""
     total = int((piece.length_seconds + tail_seconds) * sr)
     sf_path = soundfont or find_soundfont()
+    sampler = get_sampler() if real_samples and sr == SAMPLE_SR else None
     stems = {}
     for track in piece.tracks:
         if not track.notes:
             continue
         inst = get_instrument(track.instrument)
-        if inst.kind == "soundfont":
+        mapped = INSTRUMENT_MAP.get(track.instrument) if sampler else None
+        if mapped and sampler.has(mapped[0]):
+            stems[track.name] = sampler.render_track(track, piece, sr, total, mapped[0], mapped[1])
+        elif inst.kind == "soundfont":
             stems[track.name] = _render_soundfont(track, piece, sr, total, sf_path)
         else:
             stems[track.name] = _render_modelled(track, piece, sr, total)

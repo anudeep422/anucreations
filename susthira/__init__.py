@@ -53,8 +53,8 @@ def compose(style: str, seed: int = 1, **options) -> Piece:
 
 
 def generate(style: str, seed: int = 1, sample_rate: int = DEFAULT_SR,
-             soundfont: str | None = None, **options) -> Result:
+             soundfont: str | None = None, real_samples: bool = True, **options) -> Result:
     piece = compose(style, seed, **options)
-    stems = render_stems(piece, sr=sample_rate, soundfont=soundfont)
+    stems = render_stems(piece, sr=sample_rate, soundfont=soundfont, real_samples=real_samples)
     audio = trim_silence(mix(piece, stems, sample_rate), sample_rate)
     return Result(piece, audio, sample_rate, stems)
