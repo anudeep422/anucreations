@@ -1,6 +1,6 @@
 """Style plug-ins. Each style module exposes `compose(rng, **options) -> Piece`
 and a `DEFAULTS` dict. Register new styles here."""
-from . import adventure, kids, meditation, relaxing, song
+from . import adventure, fusion, kids, meditation, relaxing, shiva, song
 
 STYLES = {
     "meditation": meditation,
@@ -8,4 +8,6 @@ STYLES = {
     "relaxing": relaxing,
     "kids": kids,
     "adventure": adventure,
+    "fusion": fusion,
+    "shiva": shiva,
 }

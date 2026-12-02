@@ -324,13 +324,86 @@ def calibrate(out_dir: Path, log=print) -> None:
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1))
 
 
-def install(dest: Path | None = None, src_dir: Path | None = None, log=print) -> Path:
+# Ready-made library, published once as a GitHub release by the "Create music" workflow.
+# Bump PACK_VERSION whenever build() changes what it produces.
+PACK_VERSION = "v1"
+PACK_URL = os.environ.get(
+    "SUSTHIRA_PACK_URL",
+    f"https://github.com/anudeep422/anucreations/releases/download/samples-{PACK_VERSION}/susthira-samples-{PACK_VERSION}.tar")
+_CREDIT = """Susthira real-instrument sample pack (built by susthira.samplelib)
+
+Recordings: VSCO 2 Community Edition and VCSL (Versilian Community Sample Library)
+by Versilian Studios LLC, released under CC0 1.0 (public domain).
+https://github.com/sgossner/VSCO-2-CE  https://github.com/sgossner/VCSL
+Versilian Studios asks for credit and that the samples are not sold directly.
+Processing: pitch-verified, trimmed, level-calibrated, stored as 16-bit FLAC.
+"""
+
+
+def download_pack(dest: Path, url: str = PACK_URL, log=print) -> bool:
+    """Download and unpack the ready-made library (~260 MB). False if unavailable."""
+    import shutil
+    import tarfile
+    import tempfile
+    import urllib.request
+
+    dest = Path(dest)
+    tmp = Path(tempfile.mkdtemp(prefix="susthira-pack-"))
+    try:
+        log(f"Downloading the ready-made instrument pack ({url.rsplit('/', 1)[-1]}) ...")
+        archive = tmp / "pack.tar"
+        with urllib.request.urlopen(url, timeout=60) as r, open(archive, "wb") as f:
+            shutil.copyfileobj(r, f, length=1 << 20)
+        with tarfile.open(archive) as tar:
+            members = [m for m in tar.getmembers()
+                       if m.name.startswith("samples/") and ".." not in Path(m.name).parts and (m.isfile() or m.isdir())]
+            try:
+                tar.extractall(tmp, members=members, filter="data")
+            except TypeError:                                   # Python without extraction filters
+                tar.extractall(tmp, members=members)
+        if not (tmp / "samples" / "manifest.json").exists():
+            raise ValueError("pack has no manifest")
+        if dest.exists():
+            shutil.rmtree(dest)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(tmp / "samples"), str(dest))
+        return True
+    except Exception as e:                                      # noqa: BLE001 - fall back to building
+        log(f"  pack not available ({e}); building from the original recordings instead")
+        return False
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def pack(out_file: Path, root: Path | None = None) -> Path:
+    """Write the installed library as a .tar for publishing (FLAC is already compressed)."""
+    import tarfile
+
+    root = Path(root or default_dir())
+    (root / "README.txt").write_text(_CREDIT)
+    out_file = Path(out_file)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(out_file, "w") as tar:
+        tar.add(root, arcname="samples")
+    return out_file
+
+
+def install(dest: Path | None = None, src_dir: Path | None = None, log=print, build_only: bool = False) -> Path:
+    """Get the real-instrument library: the ready-made pack if published (fast),
+    otherwise download the original recordings and build it (several minutes)."""
+    global _SAMPLER
     dest = Path(dest or default_dir())
+    if not build_only and download_pack(dest, log=log):
+        _SAMPLER = None
+        log(f"Ready: {dest}")
+        return dest
     src_dir = Path(src_dir or dest.parent / "sources")
     log(f"Downloading sample folders into {src_dir} ...")
     src = fetch(src_dir)
     log("Preparing instruments ...")
     build(src, dest, log)
+    (dest / "README.txt").write_text(_CREDIT)
+    _SAMPLER = None
     log(f"Ready: {dest}")
     return dest
 
@@ -439,8 +512,12 @@ def get_sampler() -> Sampler | None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) >= 2 and sys.argv[1] == "install":
-        src = Path(sys.argv[2]) if len(sys.argv) > 2 else None
-        install(src_dir=src)
+    args = sys.argv[1:]
+    if args[:1] == ["install"]:
+        rest = [a for a in args[1:] if a != "--build"]
+        install(src_dir=Path(rest[0]) if rest else None, build_only="--build" in args)
+    elif args[:1] == ["pack"] and len(args) == 2:
+        print(pack(Path(args[1])))
     else:
-        print("usage: python -m susthira.samplelib install [existing-sources-dir]")
+        print("usage: python -m susthira.samplelib install [--build] [existing-sources-dir]\n"
+              "       python -m susthira.samplelib pack OUT.tar")

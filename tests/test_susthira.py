@@ -123,3 +123,72 @@ def test_midi_carries_meter_key_and_raga(tmp_path):
     assert abs([x.tempo for x in a if x.type == "set_tempo"][0] - 60e6 / 108) < 2   # 216 eighths = 108 quarters
     assert [x.key for x in a if x.type == "key_signature"] == ["Dm"]
     assert [x.text for x in m if x.type == "text"] == ["susthira:key=C#;scale=kalyani"]   # Studio's name for Yaman
+
+
+@pytest.mark.parametrize("minutes", [1.5, 2.5, 4])
+def test_fusion_style(minutes):
+    piece = compose("fusion", seed=21, key="E", minutes=minutes)
+    assert abs(piece.length_seconds - minutes * 60) < 30
+    raga = {(note_to_pc("E") + i) % 12 for i in get_scale("keeravani").intervals}
+    for name in ("sitar", "west"):
+        notes = piece.track(name).notes
+        long_notes = [n for n in notes if n.duration > 0.3]          # grace notes may sit outside
+        assert long_notes and all(n.pitch % 12 in raga for n in long_notes)
+    assert {"tanpura", "sitar", "guitar", "drums"} <= {t.name for t in piece.tracks}
+
+
+def test_scenes_and_picture_loading(tmp_path):
+    from PIL import Image
+    from susthira.scenes import H, W, STYLE_SCENES, scenes_for
+    from susthira.video import load_images
+
+    for style in STYLE_SCENES:
+        im = scenes_for(style, 1, seed=3)[0]
+        assert im.size == (W, H) and len(set(im.resize((32, 18)).getdata())) > 20   # a real picture, not flat
+    Image.new("RGB", (800, 1200), (200, 10, 10)).save(tmp_path / "tall.jpg")
+    (tmp_path / "notes.txt").write_text("not a picture")
+    pics = load_images(tmp_path)
+    assert len(pics) == 1 and pics[0].size == (W, H)                                 # cropped to 16:9
+
+
+@pytest.mark.parametrize("kind", ["rain", "rain_thunder", "waves"])
+def test_nature_sounds_continue_smoothly(kind):
+    import numpy as np
+    from susthira.nature import make_nature
+    sr = 44100
+    g = make_nature(kind, sr, 3)
+    a = np.concatenate([g.render(sr * 2) for _ in range(10)])           # 20 s in 2-second chunks
+    steps = np.abs(np.diff(a, axis=0)).max(axis=1)
+    joints = steps[[i * 2 * sr - 1 for i in range(1, 10)]]
+    assert np.isfinite(a).all() and a.std() > 0
+    assert joints.max() <= np.percentile(steps, 99.99)                  # no clicks where chunks meet
+
+
+def test_generate_with_rain_keeps_loudness():
+    import numpy as np
+    import pyloudnorm as pyln
+    r = generate("kids", seed=2, minutes=0.5, nature="rain")
+    assert abs(pyln.Meter(r.sample_rate).integrated_loudness(r.audio.astype(float)) - (-14.0)) < 0.5
+    assert np.abs(r.audio[: r.sample_rate // 2]).max() > 0                # rain is there before the music
+    assert r.piece.settings["nature"] == "rain"
+
+
+def test_long_song_form_has_variety():
+    from susthira.styles.song import _form_names
+    names = _form_names(round(5 * 60 / (4 * 60 / 78)))                 # 5 minutes at 78 BPM
+    assert names[0] == "intro" and names[-1] == "outro" and "bridge" in names and "break" in names
+    assert names.index("break") > names.index("chorus")                 # interlude after the first chorus
+    assert names[-2] == "chorus"                                        # ends on a big chorus
+    p = compose("song", seed=27, mood="romantic", tonic="D", minutes=5)
+    assert abs(p.length_seconds - 300) < 20
+
+
+def test_shiva_mantra_in_raga_and_telugu_title():
+    from susthira.video import _runs
+    piece = compose("shiva", seed=1, key="C#", minutes=5)
+    assert abs(piece.length_seconds - 300) < 25
+    raga = {(note_to_pc("C#") + i) % 12 for i in get_scale("shivaranjani").intervals}
+    lead = [n for n in piece.track("bansuri").notes if n.duration > 0.3]
+    assert lead and all(n.pitch % 12 in raga for n in lead)
+    assert {"tanpura", "om", "conch", "bell", "drums"} <= {t.name for t in piece.tracks}
+    assert _runs("ఓం నమః శివాయ · Om") == [("ఓం నమః శివాయ ", True), ("· Om", False)]
