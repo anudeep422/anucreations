@@ -137,11 +137,11 @@ def parse_name(name: str) -> tuple[int | None, int]:
     return midi, rank
 
 
-def detect_pitch(x: np.ndarray, sr: int) -> float | None:
+def detect_pitch(x: np.ndarray, sr: int, start_s: float = 0.15, dur_s: float = 0.5) -> float | None:
     """Fundamental frequency (Hz) of a steady part of the note, by autocorrelation."""
     mono = x.mean(axis=1) if x.ndim > 1 else x
-    start = int(0.15 * sr)
-    seg = mono[start:start + int(0.5 * sr)]
+    start = int(start_s * sr)
+    seg = mono[start:start + int(dur_s * sr)]
     if len(seg) < sr // 10 or np.abs(seg).max() < 1e-4:
         return None
     seg = seg - seg.mean()
@@ -164,6 +164,21 @@ def detect_pitch(x: np.ndarray, sr: int) -> float | None:
     return sr / lag
 
 
+def _clearly_wrong(x: np.ndarray, sr: int, midi: int) -> bool:
+    """True when two independent measurements both say the recording is not
+    the named note (e.g. an octave off). Notes above the detector range are kept."""
+    if 440 * 2 ** ((midi - 69) / 12) > 1900:
+        return False
+    head = _trim(x, sr, 10.0)
+    results = []
+    for start, dur in ((0.03, 0.25), (0.2, 0.5)):
+        f0 = detect_pitch(head, sr, start, dur)
+        if f0 is None:
+            return False
+        results.append(abs(69 + 12 * np.log2(f0 / 440) - midi))
+    return all(r > 0.8 for r in results)
+
+
 # --------------------------------------------------------------------------- install
 
 def fetch(src_dir: Path) -> dict[str, Path]:
@@ -178,7 +193,7 @@ def fetch(src_dir: Path) -> dict[str, Path]:
                             "--no-checkout", url, str(dest)], check=True)
         subprocess.run(["git", "-C", str(dest), "sparse-checkout", "set", "--no-cone"] +
                        [f"/{f}/" for f in folders] + ["/LICENSE"], check=True)
-        subprocess.run(["git", "-C", str(dest), "checkout", "-q"], check=True)
+        subprocess.run(["git", "-C", str(dest), "-c", "gc.auto=0", "read-tree", "-mu", "HEAD"], check=True)
         out[repo] = dest
     return out
 
@@ -214,6 +229,8 @@ def build(src: dict[str, Path], out_dir: Path, log=print) -> dict:
         inst_dir = out_dir / spec.key
         inst_dir.mkdir(exist_ok=True)
         for repo, folder, pattern in spec.sources:
+            files = []
+            votes: dict[int, int] = {}
             for wav in sorted((src[repo] / folder).glob("*.wav")):
                 if pattern and not re.search(pattern, wav.name):
                     continue
@@ -222,17 +239,30 @@ def build(src: dict[str, Path], out_dir: Path, log=print) -> dict:
                     skipped += 1
                     continue
                 x, sr = sf.read(wav, dtype="float32", always_2d=True)
-                if x.shape[1] > 2:
-                    x = x[:, :2]
+                files.append((midi, rank, x[:, :2], sr))
                 if spec.check_pitch:
                     f0 = detect_pitch(x, sr)
                     if f0:
-                        detected = 69 + 12 * np.log2(f0 / 440)
-                        diff = detected - midi
+                        diff = 69 + 12 * np.log2(f0 / 440) - midi
                         octs = round(diff / 12)
-                        if octs and abs(diff - 12 * octs) < 0.6:
-                            midi += 12 * octs
-                            fixed += 1
+                        if abs(diff - 12 * octs) < 0.6:
+                            votes[octs] = votes.get(octs, 0) + 1
+            # Libraries name octaves differently (some call middle C "C3"); decide one
+            # octave offset per folder by majority vote, so single detector mistakes
+            # cannot move individual notes.
+            offset = 0
+            if votes:
+                best, count = max(votes.items(), key=lambda kv: kv[1])
+                if count >= 0.6 * sum(votes.values()):
+                    offset = 12 * best
+            if offset:
+                fixed += len(files)
+                log(f"    {folder}: names are {offset:+d} semitones off, corrected")
+            for midi, rank, x, sr in files:
+                midi += offset
+                if spec.check_pitch and _clearly_wrong(x, sr, midi):
+                    skipped += 1
+                    continue
                 x = _trim(_resample(x, sr), SR, spec.max_seconds)
                 if len(x) < SR // 20:
                     skipped += 1

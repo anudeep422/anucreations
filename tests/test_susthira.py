@@ -84,3 +84,28 @@ def test_playlist_joins_pieces_with_chapters(tmp_path):
     assert all(b.start - a.start > 10 for a, b in zip(res.chapters, res.chapters[1:]))   # YouTube chapter rule
     assert res.tracklist.read_text().startswith("00:00 ")
     assert len({c.title for c in res.chapters}) == len(res.chapters)
+
+
+def test_sample_name_parsing():
+    from susthira.samplelib import parse_name
+    assert parse_name("VlnEns_susVib_A2_v1.wav") == (45, 1)
+    assert parse_name("BKCtbss_SusVib_A#0_v3_rr1.wav") == (22, 3)
+    assert parse_name("LLVln_ArcoVib_A3_f.wav")[0] == 57
+    assert parse_name("JHPiano_NoSus_Close_C4_vl2_rr1.wav") == (60, 2)
+
+
+def test_real_samples_when_installed():
+    from susthira.samplelib import INSTRUMENT_MAP, get_sampler
+    s = get_sampler()
+    if s is None:
+        pytest.skip("sample library not installed")
+    import numpy as np
+    from susthira.samplelib import SR, detect_pitch
+    for inst in ("piano", "strings", "french_horn", "flute"):
+        keys = INSTRUMENT_MAP[inst][0]
+        y = s.render_note(keys, 64, 90, 1.0, {})
+        f0 = detect_pitch(y, SR)
+        assert f0 and abs(69 + 12 * np.log2(f0 / 440) - 64) < 0.5, inst
+    long = s.render_note(INSTRUMENT_MAP["slow_strings"][0], 60, 80, 20.0, INSTRUMENT_MAP["slow_strings"][1])
+    assert len(long) >= 20 * SR                                   # sustained notes loop
+    assert np.abs(long[int(15 * SR):int(16 * SR)]).max() > 0.01

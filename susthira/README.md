@@ -32,3 +32,16 @@ Writes `*.wav`, `*.mp3`, `*_tracklist.txt` (timestamps to paste into the YouTube
 description as chapters) and, with `--image`, a 1080p still-image `*.mp4`.
 Every piece gets its own seed and variations (key, scale, tempo, instruments);
 add options such as `--key B` to keep them all the same.
+
+## Real instruments (recommended)
+```
+python -m susthira.samplelib install
+```
+Downloads only the needed folders of **VSCO 2 Community Edition** and **VCSL**
+by Versilian Studios (both CC0 / public domain, free for commercial use) and
+builds a local library (~250 MB, in `~/.cache/susthira/samples`): Steinway grand
+piano, violin/viola/cello sections, solo violin, double bass, tremolo,
+pizzicato, harp, flute, trumpet, French horn, trombone, tuba, xylophone,
+marimba, glockenspiel and tubular bells. When installed, these replace the
+FluidR3 versions automatically; drums, choir, sitar and pads stay on FluidR3.
+Please credit: "Instrument samples: VSCO 2 CE and VCSL by Versilian Studios".

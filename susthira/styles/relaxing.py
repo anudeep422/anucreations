@@ -76,7 +76,7 @@ def compose(rng: Rng, key: str = "B", scale: str = "minor", minutes: float = 3.0
     rh = Track("piano_rh", "piano", gain_db=0, pan=0.08, reverb_send=0.35)
     lh = Track("piano_lh", "piano", gain_db=1, pan=-0.08, reverb_send=0.35)
     pad = Track("strings", "slow_strings", gain_db=-13, pan=0.2, reverb_send=0.5, highpass_hz=90)
-    low = Track("low_strings", "slow_strings", gain_db=-4, pan=-0.15, reverb_send=0.4)
+    low = Track("low_strings", "slow_strings", gain_db=-11, pan=-0.15, reverb_send=0.4)
     voice = Track("second_voice", second_voice, gain_db=-7, pan=-0.25, reverb_send=0.45) if second_voice else None
 
     prev = None
