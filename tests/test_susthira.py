@@ -181,3 +181,14 @@ def test_long_song_form_has_variety():
     assert names[-2] == "chorus"                                        # ends on a big chorus
     p = compose("song", seed=27, mood="romantic", tonic="D", minutes=5)
     assert abs(p.length_seconds - 300) < 20
+
+
+def test_shiva_mantra_in_raga_and_telugu_title():
+    from susthira.video import _runs
+    piece = compose("shiva", seed=1, key="C#", minutes=5)
+    assert abs(piece.length_seconds - 300) < 25
+    raga = {(note_to_pc("C#") + i) % 12 for i in get_scale("shivaranjani").intervals}
+    lead = [n for n in piece.track("bansuri").notes if n.duration > 0.3]
+    assert lead and all(n.pitch % 12 in raga for n in lead)
+    assert {"tanpura", "om", "conch", "bell", "drums"} <= {t.name for t in piece.tracks}
+    assert _runs("ఓం నమః శివాయ · Om") == [("ఓం నమః శివాయ ", True), ("· Om", False)]

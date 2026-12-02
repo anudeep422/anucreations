@@ -32,6 +32,7 @@ STYLE_SCENES = {
     "kids": (["sunset_mountains", "ocean_dawn", "forest_mist", "lotus_lake"], ["candy"]),
     "adventure": (["ocean_dawn", "sunset_mountains", "night_moon", "starfield"], ["warm", "night", "dawn"]),
     "fusion": (["desert_dunes", "sunset_mountains", "night_moon", "desert_dunes"], ["desert", "warm", "night"]),
+    "shiva": (["night_moon", "sunset_mountains", "starfield", "lotus_lake", "night_moon"], ["night", "dawn", "warm"]),
     "song": (["sunset_mountains", "ocean_dawn", "night_moon", "forest_mist"], ["rose", "warm", "dawn", "night"]),
 }
 

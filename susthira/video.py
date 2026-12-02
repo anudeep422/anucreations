@@ -46,6 +46,33 @@ def _font(size: int):
         return ImageFont.load_default(size=size)
 
 
+TELUGU_FONT = Path(__file__).parent / "fonts" / "NotoSansTelugu-Bold.ttf"
+
+
+def _runs(text: str) -> list[tuple[str, bool]]:
+    """Split text into runs of Telugu and other letters (each run gets its own font)."""
+    runs: list[tuple[str, bool]] = []
+    for ch in text:
+        te = "\u0c00" <= ch <= "\u0c7f" or (ch in " \u200c\u200d" and runs and runs[-1][1])
+        if runs and runs[-1][1] == te:
+            runs[-1] = (runs[-1][0] + ch, te)
+        else:
+            runs.append((ch, te))
+    return runs
+
+
+def _draw_mixed(d: ImageDraw.ImageDraw, width: int, y: float, text: str, size: int) -> None:
+    latin = _font(size)
+    telugu = ImageFont.truetype(str(TELUGU_FONT), int(size * 0.9)) if TELUGU_FONT.exists() else latin
+    runs = [(t, telugu if te else latin) for t, te in _runs(text)]
+    total = sum(d.textlength(t, font=f) for t, f in runs)
+    x = (width - total) / 2
+    for t, f in runs:
+        d.text((x + 3, y + 3), t, font=f, fill=(0, 0, 0))
+        d.text((x, y), t, font=f, fill=(255, 255, 255))
+        x += d.textlength(t, font=f)
+
+
 def _with_title(img: Image.Image, title: str, subtitle: str = "") -> Image.Image:
     img = img.copy()
     shade = Image.new("L", img.size, 0)
@@ -53,13 +80,8 @@ def _with_title(img: Image.Image, title: str, subtitle: str = "") -> Image.Image
     img = Image.composite(Image.new("RGB", img.size, (0, 0, 0)), img, shade.filter(ImageFilter.GaussianBlur(60)))
     d = ImageDraw.Draw(img)
     for text, size, y in ((title, int(img.height * 0.085), 0.44), (subtitle, int(img.height * 0.036), 0.56)):
-        if not text:
-            continue
-        f = _font(size)
-        tw = d.textlength(text, font=f)
-        x, yy = (img.width - tw) / 2, img.height * y
-        d.text((x + 3, yy + 3), text, font=f, fill=(0, 0, 0))
-        d.text((x, yy), text, font=f, fill=(255, 255, 255))
+        if text:
+            _draw_mixed(d, img.width, img.height * y, text, size)
     return img
 
 

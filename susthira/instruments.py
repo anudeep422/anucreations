@@ -79,6 +79,7 @@ INSTRUMENTS: dict[str, Instrument] = {i.key: i for i in [
     _sf("strings", 48, "String ensemble"),
     _sf("slow_strings", 49, "Slow string ensemble"),
     _sf("choir", 52, "Choir 'aah'"),
+    _sf("reed_organ", 20, "Reed organ (harmonium-like)"),
     _sf("orchestra_hit", 55, "Orchestra hit"),
     # brass
     _sf("trumpet", 56, "Trumpet"),
@@ -136,3 +137,4 @@ class Drum:
     TAMBOURINE = 54
     COWBELL = 56
     TRIANGLE = 81
+    MUTE_TRIANGLE = 80
