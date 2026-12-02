@@ -123,3 +123,15 @@ def test_midi_carries_meter_key_and_raga(tmp_path):
     assert abs([x.tempo for x in a if x.type == "set_tempo"][0] - 60e6 / 108) < 2   # 216 eighths = 108 quarters
     assert [x.key for x in a if x.type == "key_signature"] == ["Dm"]
     assert [x.text for x in m if x.type == "text"] == ["susthira:key=C#;scale=kalyani"]   # Studio's name for Yaman
+
+
+@pytest.mark.parametrize("minutes", [1.5, 2.5, 4])
+def test_fusion_style(minutes):
+    piece = compose("fusion", seed=21, key="E", minutes=minutes)
+    assert abs(piece.length_seconds - minutes * 60) < 30
+    raga = {(note_to_pc("E") + i) % 12 for i in get_scale("keeravani").intervals}
+    for name in ("sitar", "west"):
+        notes = piece.track(name).notes
+        long_notes = [n for n in notes if n.duration > 0.3]          # grace notes may sit outside
+        assert long_notes and all(n.pitch % 12 in raga for n in long_notes)
+    assert {"tanpura", "sitar", "guitar", "drums"} <= {t.name for t in piece.tracks}

@@ -78,6 +78,8 @@ RAGAS: dict[str, Scale] = {
                       time_of_day="late night", aliases=("hindolam",)),
     "durga": Scale("Durga", (0, 2, 5, 7, 9), important=(5, 0), mood="calm, uplifting",
                    time_of_day="night", aliases=("shuddha_saveri",)),
+    "keeravani": Scale("Keeravani", (0, 2, 3, 5, 7, 8, 11), important=(7, 0), mood="longing, dramatic",
+                        time_of_day="evening", aliases=("kirwani",)),
     "kafi": Scale("Kafi", (0, 2, 3, 5, 7, 9, 10), important=(7, 0), mood="soft, longing",
                   time_of_day="night", aliases=("kharaharapriya",)),
 }

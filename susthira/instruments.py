@@ -90,6 +90,8 @@ INSTRUMENTS: dict[str, Instrument] = {i.key: i for i in [
     _sf("flute", 73, "Flute (used for bansuri lines)"),
     _sf("pan_flute", 75, "Pan flute"),
     _sf("shakuhachi", 77, "Shakuhachi"),
+    _sf("whistle", 78, "Whistle (cowboy whistling)"),
+    _sf("harmonica", 22, "Harmonica"),
     _sf("shehnai", 111, "Shehnai"),
     # pads
     _sf("pad_new_age", 88, "New-age pad"),
@@ -126,6 +128,11 @@ class Drum:
     CRASH = 49
     RIDE = 51
     SHAKER = 70  # maracas
+    HIGH_BONGO = 60
+    LOW_BONGO = 61
+    MUTE_CONGA = 62
+    HIGH_CONGA = 63
+    LOW_CONGA = 64
     TAMBOURINE = 54
     COWBELL = 56
     TRIANGLE = 81

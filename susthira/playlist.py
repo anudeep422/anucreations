@@ -37,6 +37,8 @@ VARIATIONS = {
     "kids": lambda r: dict(key=r.choice(["C", "D", "F", "G", "A"]), tempo=r.randint(108, 124),
                            bells=r.choice(["glockenspiel", "xylophone", "music_box", "celesta"])),
     "adventure": lambda r: dict(key=r.choice(["C", "D", "E", "F", "G", "A"]), tempo=r.randint(66, 80)),
+    "fusion": lambda r: dict(key=r.choice(["D", "E", "F#", "G", "A"]), tempo=r.randint(88, 104),
+                             western_lead=r.choice(["trumpet", "harmonica", "whistle"], [4, 1, 1])),
 }
 
 TITLE_WORDS = {
@@ -50,6 +52,8 @@ TITLE_WORDS = {
              ["Days", "Roads", "Lights", "Heart", "Waves", "Sky", "Story", "Dance"]),
     "kids": (["Happy", "Bouncy", "Sunny", "Little", "Jolly", "Twinkle", "Silly", "Busy"],
              ["Steps", "Friends", "Balloons", "Stars", "Puppies", "Parade", "Bubbles", "Train"]),
+    "fusion": (["Desert", "Dusty", "Saffron", "Lone", "Golden", "Wild", "Sunset", "Silver"],
+               ["Trail", "Rider", "Canyon", "Raga", "Frontier", "Caravan", "Horizon", "Spur"]),
     "adventure": (["Storm", "Iron", "Rising", "Crimson", "Wild", "Black", "Golden", "Distant"],
                   ["Tide", "Horizon", "Voyage", "Seas", "Anchor", "Compass", "Harbour", "Skies"]),
 }

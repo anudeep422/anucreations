@@ -21,14 +21,14 @@ from susthira.playlist import TITLE_WORDS, _timestamp, _title, make_playlist  # 
 from susthira.rng import Rng                        # noqa: E402
 from susthira.samplelib import get_sampler          # noqa: E402
 
-KEY_PARAM = {"relaxing": "key", "kids": "key", "adventure": "key", "meditation": "tonic", "song": "tonic"}
+KEY_PARAM = {"relaxing": "key", "kids": "key", "adventure": "key", "fusion": "key", "meditation": "tonic", "song": "tonic"}
 COLOURS = {  # cover gradient (top, bottom)
     "relaxing": ((32, 58, 96), (168, 120, 150)), "meditation": ((40, 30, 70), (220, 150, 80)),
     "kids": ((255, 170, 60), (90, 200, 220)), "adventure": ((15, 25, 45), (150, 60, 40)),
-    "song": ((60, 30, 90), (230, 90, 120)),
+    "song": ((60, 30, 90), (230, 90, 120)), "fusion": ((70, 30, 20), (230, 150, 60)),
 }
 LABEL = {"relaxing": "Relaxing Piano", "meditation": "Meditation", "kids": "Kids Music",
-         "adventure": "Epic Adventure", "song": "Instrumental Song"}
+         "adventure": "Epic Adventure", "fusion": "Indian x Western Fusion", "song": "Instrumental Song"}
 
 
 def parse_extra(text: str) -> dict:

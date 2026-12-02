@@ -19,7 +19,7 @@ and a mixing/mastering chain finishes the track. Same seed = same music.
 | Layer | Modules |
 |---|---|
 | Core (any music) | `model` `theory` `rng` `instruments` `performer` `render` `mixer` `export` `textures` |
-| Styles (plug-ins) | `styles/meditation.py`, `styles/song.py`, `styles/relaxing.py`, `styles/kids.py`, `styles/adventure.py`, registered in `styles/__init__.py` |
+| Styles (plug-ins) | `styles/meditation.py`, `styles/song.py`, `styles/relaxing.py`, `styles/kids.py`, `styles/adventure.py`, `styles/fusion.py`, registered in `styles/__init__.py` |
 
 A style is a module with `compose(rng, **options) -> Piece`. Adding a genre
 means adding a style; the core does not change.
