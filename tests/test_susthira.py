@@ -1,0 +1,111 @@
+import numpy as np
+import pytest
+
+from susthira import compose, generate
+from susthira.theory import diatonic_chord, get_scale, midi, note_to_pc, voice_chord
+
+
+def test_theory_basics():
+    assert midi("C", 4) == 60
+    assert note_to_pc("Bb") == 10
+    major = get_scale("major")
+    assert [diatonic_chord(major, 0, d).symbol for d in range(7)] == ["C", "Dm", "Em", "F", "G", "Am", "Bdim"]
+    assert get_scale("mohanam") is get_scale("bhupali")       # Carnatic alias
+    v = voice_chord(diatonic_chord(major, 0, 0), 55, 72)
+    assert all(p % 12 in (0, 4, 7) for p in v) and 55 <= min(v) and max(v) <= 72
+
+
+@pytest.mark.parametrize("raga", ["yaman", "bhupali", "bhairav", "malkauns"])
+def test_meditation_stays_in_raga(raga):
+    piece = compose("meditation", seed=5, raga=raga, tonic="D", minutes=1)
+    allowed = {(note_to_pc("D") + i) % 12 for i in get_scale(raga).intervals}
+    for t in piece.tracks:
+        if t.name in ("lead", "piano"):
+            assert t.notes and all(n.pitch % 12 in allowed for n in t.notes)
+
+
+@pytest.mark.parametrize("minutes", [1, 3, 5])
+def test_song_length_follows_request(minutes):
+    piece = compose("song", seed=2, mood="happy", minutes=minutes)
+    assert abs(piece.length_seconds - minutes * 60) < max(25, minutes * 60 * 0.2)
+
+
+def test_same_seed_same_music():
+    a = compose("song", seed=9, minutes=1)
+    b = compose("song", seed=9, minutes=1)
+    c = compose("song", seed=10, minutes=1)
+    notes = lambda p: [(n.pitch, round(n.start, 4)) for t in p.tracks for n in t.notes]  # noqa: E731
+    assert notes(a) == notes(b) and notes(a) != notes(c)
+
+
+def test_render_levels():
+    r = generate("song", seed=1, minutes=0.5)
+    assert r.audio.ndim == 2 and r.audio.shape[1] == 2
+    peak_db = 20 * np.log10(np.abs(r.audio).max())
+    assert -1.5 < peak_db <= -0.99                             # limiter ceiling at -1 dBFS
+
+
+@pytest.mark.parametrize("minutes", [2, 3, 6])
+def test_relaxing_length_and_key(minutes):
+    piece = compose("relaxing", seed=4, key="B", scale="minor", minutes=minutes, second_voice="flute")
+    assert abs(piece.length_seconds - minutes * 60) < 30
+    allowed = {(note_to_pc("B") + i) % 12 for i in get_scale("minor").intervals}
+    assert all(n.pitch % 12 in allowed for t in piece.tracks for n in t.notes)
+    assert {t.name for t in piece.tracks} >= {"piano_rh", "piano_lh", "strings", "second_voice"}
+
+
+def test_kids_melody_is_singable_and_in_key():
+    piece = compose("kids", seed=5, key="C", minutes=1.5)
+    mel = [n.pitch for n in piece.track("melody").notes]
+    assert max(mel) - min(mel) <= 16                         # small, singable range
+    allowed = {i for i in get_scale("major").intervals}      # C major
+    assert all(n.pitch % 12 in allowed for t in piece.tracks if t.name != "drums" for n in t.notes)
+    assert abs(piece.length_seconds - 90) < 20
+
+
+@pytest.mark.parametrize("minutes", [1.5, 2, 4])
+def test_adventure_orchestra(minutes):
+    piece = compose("adventure", seed=8, key="D", minutes=minutes)
+    assert abs(piece.length_seconds - minutes * 60) < 30
+    allowed = {(note_to_pc("D") + i) % 12 for i in get_scale("harmonic_minor").intervals} | {note_to_pc("C")}
+    assert all(n.pitch % 12 in allowed for t in piece.tracks if t.name != "perc" for n in t.notes)
+    assert {"horns", "celli", "timpani", "low_brass"} <= {t.name for t in piece.tracks}
+
+
+def test_playlist_joins_pieces_with_chapters(tmp_path):
+    import soundfile as sf
+    from susthira.playlist import make_playlist
+
+    res = make_playlist("kids", total_minutes=2.5, piece_minutes=(0.6, 0.8), seed=3, crossfade=2.0,
+                        out=tmp_path / "pl", mp3=False, progress=lambda *_: None)
+    audio, sr = sf.read(res.wav)
+    assert abs(len(audio) / sr - res.seconds) < 0.01
+    assert len(res.chapters) >= 2 and res.chapters[0].start == 0
+    assert all(b.start - a.start > 10 for a, b in zip(res.chapters, res.chapters[1:]))   # YouTube chapter rule
+    assert res.tracklist.read_text().startswith("00:00 ")
+    assert len({c.title for c in res.chapters}) == len(res.chapters)
+
+
+def test_sample_name_parsing():
+    from susthira.samplelib import parse_name
+    assert parse_name("VlnEns_susVib_A2_v1.wav") == (45, 1)
+    assert parse_name("BKCtbss_SusVib_A#0_v3_rr1.wav") == (22, 3)
+    assert parse_name("LLVln_ArcoVib_A3_f.wav")[0] == 57
+    assert parse_name("JHPiano_NoSus_Close_C4_vl2_rr1.wav") == (60, 2)
+
+
+def test_real_samples_when_installed():
+    from susthira.samplelib import INSTRUMENT_MAP, get_sampler
+    s = get_sampler()
+    if s is None:
+        pytest.skip("sample library not installed")
+    import numpy as np
+    from susthira.samplelib import SR, detect_pitch
+    for inst in ("piano", "strings", "french_horn", "flute"):
+        keys = INSTRUMENT_MAP[inst][0]
+        y = s.render_note(keys, 64, 90, 1.0, {})
+        f0 = detect_pitch(y, SR)
+        assert f0 and abs(69 + 12 * np.log2(f0 / 440) - 64) < 0.5, inst
+    long = s.render_note(INSTRUMENT_MAP["slow_strings"][0], 60, 80, 20.0, INSTRUMENT_MAP["slow_strings"][1])
+    assert len(long) >= 20 * SR                                   # sustained notes loop
+    assert np.abs(long[int(15 * SR):int(16 * SR)]).max() > 0.01

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Studio | Susthira</title>
+<meta name="description" content="Original music made by rules and real instruments, no AI. Listen and download.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --primary: #8b5cf6; --bg: #0f172a; --card: #1e293b; --line: #334155; --dim: #94a3b8; --accent: #facc15; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Poppins', sans-serif; background: var(--bg); color: #fff; margin: 0; min-height: 100vh; }
+  nav { background: var(--card); padding: 15px; text-align: center; border-bottom: 1px solid var(--line); }
+  nav a { color: #fff; margin: 0 8px; text-decoration: none; font-size: 12px; font-weight: 600; opacity: .7; white-space: nowrap; display: inline-block; }
+  nav a.active { opacity: 1; border-bottom: 2px solid var(--primary); padding-bottom: 5px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 16px 80px; }
+  h1 { color: var(--primary); font-size: 28px; margin: 0 0 4px; text-align: center; }
+  .sub { color: var(--dim); text-align: center; font-size: 13px; margin: 0 0 22px; }
+  .create { display: block; text-align: center; background: var(--primary); color: #fff; text-decoration: none;
+            padding: 16px; border-radius: 12px; font-weight: 800; box-shadow: 0 4px 15px rgba(139,92,246,.3); }
+  details.help { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin: 12px 0 20px; padding: 12px 16px; font-size: 13px; color: var(--dim); }
+  details.help summary { cursor: pointer; color: #fff; font-weight: 600; }
+  details.help ol { padding-left: 18px; margin: 10px 0 0; line-height: 1.7; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 18px; }
+  .chip { background: var(--card); border: 1px solid var(--line); color: var(--dim); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 12px; cursor: pointer; }
+  .chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0b1220; }
+  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .title { font-weight: 800; font-size: 16px; margin: 0; }
+  .meta { font-size: 12px; color: var(--dim); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .badge { background: rgba(139,92,246,.18); color: #c4b5fd; border-radius: 6px; padding: 2px 8px; font-weight: 600; }
+  audio { width: 100%; height: 36px; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+  .btns a, .btns button { flex: 1 1 auto; text-align: center; background: #0f172a; border: 1px solid var(--line); color: #fff; text-decoration: none;
+            border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btns a:hover, .btns button:hover { border-color: var(--primary); }
+  .msg { text-align: center; color: var(--dim); padding: 40px 10px; font-size: 14px; }
+  .credit { text-align: center; color: #64748b; font-size: 11px; margin-top: 30px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html">🎨 QUOTE MAKER</a>
+  <a href="aicaptions.html">🤖 AI CAPTIONS</a>
+  <a href="music.html" class="active">🎵 MUSIC</a>
+</nav>
+
+<div class="wrap">
+  <h1>Music Studio</h1>
+  <p class="sub">Original music made by rules and real instruments, no AI. Listen and download.</p>
+
+  <a class="create" href="https://github.com/anudeep422/anucreations/actions/workflows/music.yml" target="_blank" rel="noopener">➕ Create new music</a>
+  <details class="help">
+    <summary>How to create music</summary>
+    <ol>
+      <li>Tap <b>Create new music</b> (opens GitHub; sign in as the owner).</li>
+      <li>Tap <b>Run workflow</b>, choose the style, key and length. Turn on <b>playlist</b> for a long YouTube video with chapters.</li>
+      <li>Tap the green <b>Run workflow</b> button. A 3-minute track takes about 3 minutes; a 1-hour video about 15.</li>
+      <li>Come back here and refresh. The new music appears at the top.</li>
+    </ol>
+  </details>
+
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <div class="msg" id="msg">Loading music…</div>
+
+  <p class="credit">Made with Susthira Music Studio. Instrument samples: VSCO 2 Community Edition and VCSL by
+    Versilian Studios (CC0), FluidR3 GM SoundFont (MIT).</p>
+</div>
+
+<script>
+const REPO = 'anudeep422/anucreations';
+const LABEL = {relaxing: 'Relaxing piano', meditation: 'Meditation', kids: 'Kids', adventure: 'Adventure', song: 'Song'};
+const showTests = new URLSearchParams(location.search).has('test');
+let items = [], filter = 'all';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = sec => { sec = Math.round(sec || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`; };
+
+function parse(rel) {
+  const m = (rel.body || '').match(/<!-- susthira-info (\{.*\}) -->/);
+  let info = {};
+  try { info = m ? JSON.parse(m[1]) : {}; } catch (e) {}
+  const asset = ext => (rel.assets || []).find(a => a.name.toLowerCase().endsWith(ext));
+  const ch = (rel.body || '').match(/```\n([\s\S]*?)```/);
+  return {
+    title: info.title || rel.name || rel.tag_name, style: info.style || 'song', seconds: info.seconds,
+    playlist: !!info.playlist, seed: info.seed, date: new Date(rel.published_at || rel.created_at),
+    mp3: asset('.mp3'), mp4: asset('.mp4'), mid: asset('.mid'), cover: asset('.jpg'),
+    chapters: ch ? ch[1].trim() : '', page: rel.html_url,
+  };
+}
+
+function render() {
+  const list = items.filter(x => filter === 'all' || x.style === filter);
+  document.getElementById('grid').innerHTML = list.map((x, i) => `
+    <article class="card">
+      ${x.cover ? `<img src="${esc(x.cover.browser_download_url)}" alt="" loading="lazy">` : ''}
+      <div class="body">
+        <p class="title">${esc(x.title)}</p>
+        <div class="meta"><span class="badge">${esc(LABEL[x.style] || x.style)}</span>
+          <span>${fmt(x.seconds)}</span>${x.playlist ? '<span>· playlist</span>' : ''}
+          <span>· ${x.date.toLocaleDateString()}</span></div>
+        ${x.mp3 ? `<audio controls preload="none" src="${esc(x.mp3.browser_download_url)}"></audio>` : ''}
+        <div class="btns">
+          ${x.mp3 ? `<a href="${esc(x.mp3.browser_download_url)}">⬇ MP3</a>` : ''}
+          ${x.mp4 ? `<a href="${esc(x.mp4.browser_download_url)}">🎬 Video</a>` : ''}
+          ${x.mid ? `<a href="${esc(x.mid.browser_download_url)}">🎼 MIDI</a>` : ''}
+          ${x.chapters ? `<button data-copy="${i}">📋 Chapters</button>` : ''}
+          <a href="${esc(x.page)}" target="_blank" rel="noopener">ℹ Details</a>
+        </div>
+      </div>
+    </article>`).join('');
+  document.getElementById('grid').querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const x = list[+b.dataset.copy];
+    try { await navigator.clipboard.writeText(x.chapters); b.textContent = '✓ Copied'; }
+    catch (e) { prompt('Copy the chapters:', x.chapters); }
+  });
+  const msg = document.getElementById('msg');
+  msg.style.display = list.length ? 'none' : 'block';
+  msg.textContent = items.length ? 'No music in this style yet.' : 'No music yet. Tap “Create new music” to make the first one.';
+}
+
+function chips() {
+  const styles = ['all', ...Object.keys(LABEL).filter(s => items.some(x => x.style === s))];
+  const box = document.getElementById('chips');
+  box.innerHTML = styles.map(s => `<button class="chip${s === filter ? ' on' : ''}" data-s="${s}">${s === 'all' ? 'All' : LABEL[s]}</button>`).join('');
+  box.querySelectorAll('.chip').forEach(c => c.onclick = () => { filter = c.dataset.s; chips(); render(); });
+}
+
+async function load() {
+  try {
+    const all = [];
+    for (let page = 1; page <= 5; page++) {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100&page=${page}`);
+      if (!r.ok) throw new Error(r.status === 403 ? 'GitHub limit reached, please try again in a few minutes.' : `GitHub error ${r.status}`);
+      const batch = await r.json();
+      all.push(...batch);
+      if (batch.length < 100) break;
+    }
+    items = all.filter(r => r.tag_name.startsWith('music-') && !r.draft && (showTests || !r.prerelease))
+               .map(parse).sort((a, b) => b.date - a.date);
+    chips(); render();
+  } catch (e) {
+    document.getElementById('msg').textContent = 'Could not load the music list. ' + e.message;
+  }
+}
+load();
+</script>
+</body>
+</html>

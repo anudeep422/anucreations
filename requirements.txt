@@ -1,0 +1,8 @@
+# System packages (Colab/Ubuntu): apt-get install -y fluidsynth fluid-soundfont-gm ffmpeg
+numpy
+pyfluidsynth
+pedalboard
+pyloudnorm
+soundfile
+pretty_midi
+scipy
