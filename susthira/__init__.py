@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from . import export
-from .mixer import mix, trim_silence
+from .mixer import PRESETS, mix, trim_silence
 from .model import Note, Piece, Track
 from .render import DEFAULT_SR, render_stems
 from .rng import Rng
@@ -53,8 +53,31 @@ def compose(style: str, seed: int = 1, **options) -> Piece:
 
 
 def generate(style: str, seed: int = 1, sample_rate: int = DEFAULT_SR,
-             soundfont: str | None = None, real_samples: bool = True, **options) -> Result:
+             soundfont: str | None = None, real_samples: bool = True,
+             nature: str | None = None, nature_level: float = -12.0, **options) -> Result:
+    """nature: 'rain', 'light_rain', 'heavy_rain', 'rain_thunder' or 'waves' under the
+    music, `nature_level` dB below the music's loudness (it starts a little before
+    the music and fades out after it)."""
     piece = compose(style, seed, **options)
     stems = render_stems(piece, sr=sample_rate, soundfont=soundfont, real_samples=real_samples)
     audio = trim_silence(mix(piece, stems, sample_rate), sample_rate)
+    if nature and nature != "none":
+        audio = add_nature(audio, sample_rate, nature, PRESETS[piece.mix_preset], nature_level, seed)
+        piece.settings.update(nature=nature, nature_level=nature_level)
     return Result(piece, audio, sample_rate, stems)
+
+
+def add_nature(audio: np.ndarray, sr: int, kind: str, preset: dict, level_db: float, seed: int,
+               lead_in: float = 3.0, tail: float = 4.0) -> np.ndarray:
+    from .mixer import limit, normalize_loudness
+    from .nature import make_nature, nature_gain
+
+    n_in, n_tail = int(lead_in * sr), int(tail * sr)
+    total = len(audio) + n_in + n_tail
+    bed = make_nature(kind, sr, seed).render(total) * np.float32(nature_gain(kind, sr, preset["target_lufs"] + level_db))
+    bed[:n_in] *= np.linspace(0, 1, n_in, dtype=np.float32)[:, None] ** 2
+    fade = int((tail + 2.0) * sr)
+    bed[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)[:, None] ** 2
+    bed[n_in:n_in + len(audio)] += audio
+    bed = normalize_loudness(bed, sr, preset["target_lufs"])
+    return limit(bed, sr, preset["ceiling_db"])

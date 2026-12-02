@@ -87,6 +87,7 @@ def main() -> None:
     ap.add_argument("--extra", default="")
     ap.add_argument("--video", default="true")
     ap.add_argument("--images", default="")
+    ap.add_argument("--nature", default="none")
     ap.add_argument("--out", default="dist")
     a = ap.parse_args()
 
@@ -95,6 +96,8 @@ def main() -> None:
     playlist = str(a.playlist).lower() == "true"
     seed = a.seed or random.SystemRandom().randint(1, 99999)
     options = parse_extra(a.extra)
+    if a.nature and a.nature != "none":
+        options["nature"] = a.nature
     if a.key and a.key != "auto":
         options[KEY_PARAM.get(a.style, "key")] = a.key
     minutes = max(0.5, min(180.0 if playlist else 10.0, a.minutes))

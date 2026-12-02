@@ -149,3 +149,25 @@ def test_scenes_and_picture_loading(tmp_path):
     (tmp_path / "notes.txt").write_text("not a picture")
     pics = load_images(tmp_path)
     assert len(pics) == 1 and pics[0].size == (W, H)                                 # cropped to 16:9
+
+
+@pytest.mark.parametrize("kind", ["rain", "rain_thunder", "waves"])
+def test_nature_sounds_continue_smoothly(kind):
+    import numpy as np
+    from susthira.nature import make_nature
+    sr = 44100
+    g = make_nature(kind, sr, 3)
+    a = np.concatenate([g.render(sr * 2) for _ in range(10)])           # 20 s in 2-second chunks
+    steps = np.abs(np.diff(a, axis=0)).max(axis=1)
+    joints = steps[[i * 2 * sr - 1 for i in range(1, 10)]]
+    assert np.isfinite(a).all() and a.std() > 0
+    assert joints.max() <= np.percentile(steps, 99.99)                  # no clicks where chunks meet
+
+
+def test_generate_with_rain_keeps_loudness():
+    import numpy as np
+    import pyloudnorm as pyln
+    r = generate("kids", seed=2, minutes=0.5, nature="rain")
+    assert abs(pyln.Meter(r.sample_rate).integrated_loudness(r.audio.astype(float)) - (-14.0)) < 0.5
+    assert np.abs(r.audio[: r.sample_rate // 2]).max() > 0                # rain is there before the music
+    assert r.piece.settings["nature"] == "rain"

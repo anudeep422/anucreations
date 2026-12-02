@@ -32,6 +32,11 @@ on:
         description: "Title (empty = automatic)"
         type: string
         default: ""
+      nature:
+        description: "Nature sound under the music"
+        type: choice
+        options: [none, rain, light_rain, heavy_rain, rain_thunder, waves]
+        default: none
       video:
         description: "Make an MP4 video with rolling images (adds ~1 min per 2 min of music)"
         type: boolean
@@ -65,6 +70,7 @@ jobs:
       TITLE: ${{ inputs.title }}
       EXTRA: ${{ inputs.extra }}
       VIDEO: ${{ inputs.video || false }}
+      NATURE: ${{ inputs.nature || 'none' }}
       IMAGES: ${{ inputs.images }}
     steps:
       - uses: actions/checkout@v4
@@ -111,7 +117,7 @@ jobs:
         run: |
           python tools/make_music.py --style "$STYLE" --key "$KEY" --minutes "$MINUTES" \
             --playlist "$PLAYLIST" --seed "$SEED" --title "$TITLE" --extra "$EXTRA" \
-            --video "$VIDEO" --images "$IMAGES" --out dist
+            --video "$VIDEO" --images "$IMAGES" --nature "$NATURE" --out dist
 
       - name: Publish as a GitHub Release
         env:

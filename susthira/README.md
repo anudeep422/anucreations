@@ -57,3 +57,10 @@ Without `--images`, scenery is painted by code for the style (`scenes.py`: sunse
 mountains, moonlit night, sea, desert, misty forest, Milky Way, lotus lake).
 The Create music workflow makes this MP4 for every track (option "video"), and
 uses a folder of your pictures from `images/` when you name it.
+
+## Nature sounds (rain, thunder, waves)
+`generate(..., nature="rain")` (also `light_rain`, `heavy_rain`, `rain_thunder`,
+`waves`) puts a nature sound under the music, 12 dB quieter by default
+(`nature_level`). It is made by code (`nature.py`), starts before the music and
+fades out after it, and runs continuously under whole playlists. In Create music
+choose it in the "Nature sound" box.

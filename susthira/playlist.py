@@ -103,6 +103,15 @@ def make_playlist(style: str, total_minutes: float = 60, piece_minutes: tuple[fl
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     wav_path = out.with_suffix(".wav")
+    nature = options.pop("nature", None)
+    nature_level = float(options.pop("nature_level", -12.0))
+    bed = bed_gain = None
+    if nature and nature != "none":                 # one continuous nature sound under the whole playlist
+        from .mixer import PRESETS
+        from .nature import make_nature, nature_gain
+        from .styles import STYLES
+        bed = make_nature(nature, 44100, seed)
+        bed_gain = None                             # set from the first piece's loudness target
     rng = Rng(seed)
     target = total_minutes * 60.0
     vary = VARIATIONS.get(style, lambda r: {})
@@ -114,6 +123,21 @@ def make_playlist(style: str, total_minutes: float = 60, piece_minutes: tuple[fl
     sr = None
     t_start = time.time()
     i = 0
+    from .mixer import PRESETS, limit
+    written_total = [0]
+
+    def put(f, x):
+        """Write music, with the nature bed (fading in over the first 3 s) mixed under it."""
+        if bed is not None and len(x):
+            start = written_total[0]
+            y = bed.render(len(x)) * np.float32(bed_gain)
+            if start < 3 * 44100:
+                ramp = np.clip((np.arange(start, start + len(x)) / (3 * 44100)), 0, 1).astype(np.float32) ** 2
+                y *= ramp[:, None]
+            x = limit(x + y, 44100, -1.0)
+        written_total[0] += len(x)
+        f.write(x)
+
     with sf.SoundFile(wav_path, "w", samplerate=44100, channels=2, subtype="PCM_24") as f:
         while True:
             pos = (written + (len(carry) if carry is not None else 0)) / 44100
@@ -127,19 +151,22 @@ def make_playlist(style: str, total_minutes: float = 60, piece_minutes: tuple[fl
             res = generate(style, seed=seed * 1000 + i, minutes=minutes, title=title, **opts)
             sr = res.sample_rate
             audio = res.audio
+            if bed is not None and bed_gain is None:
+                from .nature import nature_gain
+                bed_gain = nature_gain(nature, sr, PRESETS[res.piece.mix_preset]["target_lufs"] + nature_level)
             n_cf = int(crossfade * sr) if carry is not None else 0
             n_cf = min(n_cf, len(audio) // 3, len(carry) if carry is not None else 0)
 
             start_sample = written + ((len(carry) - n_cf) if carry is not None else 0)
             if carry is not None:
-                f.write(carry[:len(carry) - n_cf])
+                put(f, carry[:len(carry) - n_cf])
                 written += len(carry) - n_cf
                 if n_cf:
                     x = np.linspace(0, np.pi / 2, n_cf, dtype=np.float32)[:, None]
-                    f.write(carry[len(carry) - n_cf:] * np.cos(x) + audio[:n_cf] * np.sin(x))
+                    put(f, carry[len(carry) - n_cf:] * np.cos(x) + audio[:n_cf] * np.sin(x))
                     written += n_cf
             body_end = max(n_cf, len(audio) - int(crossfade * sr))
-            f.write(audio[n_cf:body_end])
+            put(f, audio[n_cf:body_end])
             written += body_end - n_cf
             carry = audio[body_end:]
 
@@ -148,7 +175,12 @@ def make_playlist(style: str, total_minutes: float = 60, piece_minutes: tuple[fl
             progress(f"  {i:2d}. {_timestamp(start_sample / sr, True)}  {title:22s} "
                      f"{res.seconds / 60:4.1f} min  {opts}   [{time.time() - t_start:.0f}s]")
         if carry is not None:
-            f.write(carry)
+            if bed is not None:                         # nature keeps going 5 s after the music, fading out
+                carry = np.concatenate([carry, np.zeros((5 * 44100, 2), np.float32)])
+                saved = bed.render
+                fade = np.linspace(1, 0, len(carry), dtype=np.float32)[:, None] ** 2
+                bed.render = lambda n: saved(n) * fade[:n]
+            put(f, carry)
             written += len(carry)
 
     seconds = written / sr
