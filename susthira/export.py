@@ -40,7 +40,17 @@ def save_midi(piece: Piece, path: str | Path) -> Path:
 
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    pm = pretty_midi.PrettyMIDI(initial_tempo=piece.tempo)
+    quarter_bpm = piece.tempo * 4 / piece.beat_unit
+    pm = pretty_midi.PrettyMIDI(initial_tempo=quarter_bpm)
+    pm.time_signature_changes.append(pretty_midi.TimeSignature(piece.meter, piece.beat_unit, 0))
+    key, scale = _key_and_scale(piece)
+    if key is not None:
+        from .theory import get_scale, note_to_pc
+        pc = note_to_pc(key)
+        minor = scale is not None and get_scale(scale).intervals[2] == 3 if _known(scale) else False
+        pm.key_signature_changes.append(pretty_midi.KeySignature(pc + (12 if minor else 0), 0))
+        tag = f"susthira:key={key}" + (f";scale={STUDIO_SCALE.get(scale, scale)}" if scale else "")
+        pm.text_events.append(pretty_midi.Text(tag, 0))
     for track in piece.tracks:
         inst = get_instrument(track.instrument)
         if inst.kind != "soundfont" or not track.notes:
@@ -52,6 +62,35 @@ def save_midi(piece: Piece, path: str | Path) -> Path:
         pm.instruments.append(m)
     pm.write(str(path))
     return path
+
+
+# Susthira scale/raga name -> VideoGen Studio scale id (Studio uses Carnatic names)
+STUDIO_SCALE = {"major": "major", "minor": "minor", "dorian": "kharaharapriya", "mixolydian": "harikambhoji",
+                "lydian": "kalyani", "harmonic_minor": "keeravani", "major_pentatonic": "mohanam",
+                "minor_pentatonic": "abheri", "yaman": "kalyani", "kalyani": "kalyani", "bhupali": "mohanam",
+                "mohanam": "mohanam", "bhairav": "mayamalavagowla", "mayamalavagowla": "mayamalavagowla",
+                "hamsadhwani": "hamsadhwani", "malkauns": "hindolam", "hindolam": "hindolam", "durga": "durga",
+                "shuddha_saveri": "durga", "kafi": "kharaharapriya", "kharaharapriya": "kharaharapriya"}
+_STYLE_SCALE = {"kids": "major", "adventure": "minor"}
+
+
+def _known(scale: str | None) -> bool:
+    from .theory import get_scale
+    try:
+        get_scale(scale)
+        return True
+    except (KeyError, AttributeError):
+        return False
+
+
+def _key_and_scale(piece: Piece) -> tuple[str | None, str | None]:
+    s = piece.settings
+    key = s.get("key") or s.get("tonic")
+    scale = s.get("scale") or s.get("raga") or _STYLE_SCALE.get(s.get("style"))
+    if s.get("style") == "song" and not s.get("scale"):
+        from .styles.song import MOODS
+        scale = MOODS.get(s.get("mood"), ("major",))[0]
+    return key, scale
 
 
 def save_project(piece: Piece, path: str | Path) -> Path:

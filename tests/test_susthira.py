@@ -109,3 +109,17 @@ def test_real_samples_when_installed():
     long = s.render_note(INSTRUMENT_MAP["slow_strings"][0], 60, 80, 20.0, INSTRUMENT_MAP["slow_strings"][1])
     assert len(long) >= 20 * SR                                   # sustained notes loop
     assert np.abs(long[int(15 * SR):int(16 * SR)]).max() > 0.01
+
+
+def test_midi_carries_meter_key_and_raga(tmp_path):
+    import mido
+    from susthira.export import save_midi
+
+    save_midi(compose("adventure", seed=8, key="D", minutes=1.5), tmp_path / "a.mid")
+    save_midi(compose("meditation", seed=7, raga="yaman", tonic="C#", minutes=1), tmp_path / "m.mid")
+    a, m = (mido.MidiFile(tmp_path / n).tracks[0] for n in ("a.mid", "m.mid"))
+    ts = [x for x in a if x.type == "time_signature"][0]
+    assert (ts.numerator, ts.denominator) == (6, 8)
+    assert abs([x.tempo for x in a if x.type == "set_tempo"][0] - 60e6 / 108) < 2   # 216 eighths = 108 quarters
+    assert [x.key for x in a if x.type == "key_signature"] == ["Dm"]
+    assert [x.text for x in m if x.type == "text"] == ["susthira:key=C#;scale=kalyani"]   # Studio's name for Yaman

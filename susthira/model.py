@@ -48,6 +48,8 @@ class Piece:
     fade_in: float = 0.0          # seconds
     fade_out: float = 2.0         # seconds
     settings: dict = field(default_factory=dict)  # options used to generate it (for the project file)
+    meter: int = 4                # beats per bar (written to MIDI files)
+    beat_unit: int = 4            # 4 = a beat is a quarter note, 8 = an eighth note (6/8 time)
 
     def beats_to_seconds(self, beats: float) -> float:
         return beats * 60.0 / self.tempo
