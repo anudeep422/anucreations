@@ -37,7 +37,9 @@ add options such as `--key B` to keep them all the same.
 ```
 python -m susthira.samplelib install
 ```
-Downloads only the needed folders of **VSCO 2 Community Edition** and **VCSL**
+Downloads the ready-made pack (~260 MB, GitHub release `samples-v1`, published
+automatically by the Create music workflow); if it is not there yet, or with `--build`, it
+downloads only the needed folders of **VSCO 2 Community Edition** and **VCSL**
 by Versilian Studios (both CC0 / public domain, free for commercial use) and
 builds a local library (~250 MB, in `~/.cache/susthira/samples`): Steinway grand
 piano, violin/viola/cello sections, solo violin, double bass, tremolo,
