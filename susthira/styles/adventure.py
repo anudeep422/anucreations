@@ -53,7 +53,7 @@ def compose(rng: Rng, key: str = "D", minutes: float = 2.0, tempo: float = 72,
             title: str = "Adventure") -> Piece:
     sc = get_scale("minor")
     tonic = note_to_pc(key)
-    piece = Piece(title=title, tempo=float(tempo) * 3, mix_preset="orchestral", fade_in=0.0, fade_out=1.5,
+    piece = Piece(title=title, tempo=float(tempo) * 3, mix_preset="orchestral", fade_in=0.0, fade_out=1.5, meter=6, beat_unit=8,
                   settings=dict(style="adventure", seed=rng.seed, key=key, minutes=minutes, tempo=tempo))
     sections = _plan_form(rng.child("form"), sc, tonic, minutes, tempo)
     theme, contrast = _motif(rng.child("theme"), heroic=True), _motif(rng.child("contrast"), heroic=False)
