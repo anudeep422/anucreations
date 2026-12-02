@@ -4,9 +4,6 @@
 name: Create music
 
 on:
-  push:   # TEMPORARY: one test run on the development branch
-    branches: [ccr-a61e9b8a-44tmfs]
-    paths: ['.github/workflows/music.yml']
   workflow_dispatch:
     inputs:
       style:
