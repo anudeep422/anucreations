@@ -1,0 +1,110 @@
+# "Create music": fill in the form on GitHub (Actions → Create music → Run workflow).
+# The result (MP3, MIDI or MP4 video, cover) is published as a GitHub Release and
+# shows up on the music gallery page (music.html).
+name: Create music
+
+on:
+  push:   # TEMPORARY: one test run on the development branch
+    branches: [ccr-a61e9b8a-44tmfs]
+    paths: ['.github/workflows/music.yml']
+  workflow_dispatch:
+    inputs:
+      style:
+        description: "Style"
+        type: choice
+        options: [relaxing, meditation, kids, adventure, song]
+        default: relaxing
+      key:
+        description: "Key (auto = choose for me)"
+        type: choice
+        options: [auto, C, C#, D, D#, E, F, F#, G, G#, A, A#, B]
+        default: auto
+      minutes:
+        description: "Length in minutes (single track: up to 10; playlist: up to 180)"
+        type: string
+        default: "3"
+      playlist:
+        description: "Long playlist + YouTube video (many pieces joined, with chapters)"
+        type: boolean
+        default: false
+      seed:
+        description: "Seed (0 = new random music; same seed = same music)"
+        type: string
+        default: "0"
+      title:
+        description: "Title (empty = automatic)"
+        type: string
+        default: ""
+      extra:
+        description: "Extra options, e.g. raga=bhupali  scale=major  mood=happy  bells=xylophone"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: create-music
+  cancel-in-progress: false
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      STYLE: ${{ inputs.style || 'kids' }}
+      KEY: ${{ inputs.key || 'auto' }}
+      MINUTES: ${{ inputs.minutes || '1' }}
+      PLAYLIST: ${{ inputs.playlist || false }}
+      SEED: ${{ inputs.seed || '0' }}
+      TITLE: ${{ inputs.title }}
+      EXTRA: ${{ inputs.extra }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install audio tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm ffmpeg fonts-dejavu-core > /dev/null
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python packages
+        run: pip install -q -r requirements.txt pillow
+
+      - name: Restore real-instrument library
+        id: samples
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/susthira/samples
+          key: susthira-samples-${{ hashFiles('susthira/samplelib.py') }}
+
+      - name: Build real-instrument library (first run only, ~5 min)
+        if: steps.samples.outputs.cache-hit != 'true'
+        run: |
+          python -m susthira.samplelib install
+          rm -rf ~/.cache/susthira/sources
+
+      - name: Make the music
+        run: |
+          python tools/make_music.py --style "$STYLE" --key "$KEY" --minutes "$MINUTES" \
+            --playlist "$PLAYLIST" --seed "$SEED" --title "$TITLE" --extra "$EXTRA" --out dist
+
+      - name: Publish as a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE_OUT=$(python -c "import json; print(json.load(open('dist/info.json'))['title'])")
+          TAG="music-$(date -u +%Y%m%d-%H%M%S)-${{ github.run_number }}"
+          EXTRA_FLAGS=""
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then EXTRA_FLAGS="--prerelease"; TITLE_OUT="TEST: $TITLE_OUT"; fi
+          gh release create "$TAG" dist/*.mp3 dist/*.jpg dist/info.json $(ls dist/*.mid dist/*.mp4 2>/dev/null) \
+            --target "${{ github.sha }}" --title "$TITLE_OUT" --notes-file dist/notes.md $EXTRA_FLAGS
+          URL="https://github.com/${{ github.repository }}/releases/tag/$TAG"
+          echo "### 🎵 $TITLE_OUT" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Download: $URL" >> "$GITHUB_STEP_SUMMARY"
+          cat dist/notes.md >> "$GITHUB_STEP_SUMMARY"
