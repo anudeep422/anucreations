@@ -270,7 +270,7 @@ measuring luck.</p>""",
         slug="risk-small-fixed", n=len(lessons) + 1, title="Risk a small, fixed amount on every trade",
         short="Losing streaks happen to every trader. Position size decides whether they hurt or ruin you.",
         tip="Decide how much you can lose on one trade (for example 1% of capital) before entering, and size the position from the stop-loss distance.",
-        hook="Long losing streaks are common for active traders. After ten losses in a row at 1% risk per trade per trade you are down about 10%. At 5%, you've lost about 40%.",
+        hook="Long losing streaks are common for active traders. After ten losses in a row at 1% risk per trade you are down about 10%. At 5%, you've lost about 40%.",
         body="""
 <h2>The problem</h2>
 <p>Even a good method has losing streaks. In our tests, win rates were around 40–45% — so long runs of losses are normal, not
