@@ -1,3 +1,9 @@
 /sitemap.xml  /sitemap.xml  200
 /robots.txt   /robots.txt   200
+# share-market section moved to its own site (TradeTested)
+/market/*     https://tradetested.netlify.app/market/:splat   301!
+/market       https://tradetested.netlify.app/market/          301!
+/learn/*      https://tradetested.netlify.app/learn/:splat    301!
+/learn        https://tradetested.netlify.app/learn/           301!
+/home/*       https://tradetested.netlify.app/                 301!
 /* /index.html   200
