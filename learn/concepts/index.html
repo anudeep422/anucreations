@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading Concepts A–Z: Definitions, Formulas &amp; NIFTY Examples</title>
+<meta name="description" content="Plain-English explanations of trading concepts — stop-loss, RSI, ATR, CPR, VWAP, drawdown and more — with formulas, worked examples and live NIFTY charts.">
+<link rel="canonical" href="https://quote-studio-pro.netlify.app/learn/concepts/">
+<meta property="og:title" content="Trading Concepts A–Z: Definitions, Formulas &amp; NIFTY Examples">
+<meta property="og:description" content="Plain-English explanations of trading concepts — stop-loss, RSI, ATR, CPR, VWAP, drawdown and more — with formulas, worked examples and live NIFTY charts.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://quote-studio-pro.netlify.app/learn/concepts/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card-2:#172033;--line:#334155;--text:#e2e8f0;--dim:#94a3b8;
+--primary:#8b5cf6;--primary-soft:rgba(139,92,246,.14);--trend:#338ced;--trend-soft:rgba(51,140,237,.14);
+--range:#94a3b8;--range-soft:rgba(148,163,184,.12);--warn:#fbb315;--up:#338ced;--down:#eb6263;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Poppins,system-ui,sans-serif}
+a{color:#c4b5fd}
+nav{background:var(--card);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;gap:18px;
+justify-content:center;flex-wrap:wrap}
+nav a{color:var(--text);text-decoration:none;font-size:13px;font-weight:600;opacity:.7}
+nav a.active{opacity:1;border-bottom:2px solid var(--primary);padding-bottom:4px}
+main{max-width:980px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:20px;margin:40px 0 12px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 8px}
+.sub{color:var(--dim);margin:0 0 24px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.grid{display:grid;gap:16px}
+@media(min-width:760px){.grid.two{grid-template-columns:1.1fr .9fr}}
+.chip{display:inline-flex;align-items:center;gap:8px;font-weight:700;border-radius:999px;padding:6px 14px;font-size:14px}
+.chip.trend{background:var(--trend-soft);color:#8cc0f7;border:1px solid rgba(51,140,237,.45)}
+.chip.range{background:var(--range-soft);color:#cbd5e1;border:1px solid rgba(148,163,184,.4)}
+.chip svg{flex:none}
+.verdict{font-size:clamp(28px,6vw,44px);font-weight:800;line-height:1.1;margin:14px 0 6px;letter-spacing:-.02em}
+.muted{color:var(--dim)}
+.small{font-size:13px}
+.meter{margin:18px 0 6px}
+.meter-track{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--trend) 0 50%,#475569 50% 100%)}
+.meter-mark{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:var(--text);transform:translateX(-2px)}
+.meter-half{position:absolute;top:-4px;left:50%;width:2px;height:18px;background:var(--bg)}
+.meter-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:8px}
+.note{display:flex;gap:10px;align-items:flex-start;background:rgba(251,179,21,.08);border:1px solid rgba(251,179,21,.35);
+border-radius:12px;padding:10px 12px;font-size:13px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--primary-soft)}
+.lv-r td:first-child{color:#f4a3a4}.lv-s td:first-child{color:#8cc0f7}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--line)}
+.scroll table{min-width:620px}
+.scroll th,.scroll td{background:var(--card)}
+.scroll tr.trend-row td{background:#1b2a44}
+input[type=search]{width:100%;max-width:320px;background:var(--card-2);color:var(--text);border:1px solid var(--line);
+border-radius:10px;padding:10px 12px;font:inherit;margin:0 0 12px}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+.tag.trend{background:var(--trend-soft);color:#8cc0f7}.tag.range{background:var(--range-soft);color:#cbd5e1}
+.cands{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.cand{background:var(--card);border:1px solid rgba(51,140,237,.45);border-radius:14px;padding:14px}
+.cand b{font-size:16px}
+.kv{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+.kv span:last-child{color:var(--text);font-family:"JetBrains Mono",ui-monospace,monospace}
+.disclaimer{margin-top:48px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:18px}
+.cta{display:inline-block;background:var(--primary);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;
+border-radius:12px;margin-top:8px}
+ul.clean{padding-left:18px;margin:8px 0}ul.clean li{margin:4px 0}
+.archive a{margin-right:12px;font-size:13px;white-space:nowrap}
+footer{color:var(--dim);font-size:12px;text-align:center;padding:24px 16px}
+
+.prose{max-width:760px}.prose p{margin:12px 0}
+.prose h2{margin-top:32px}
+.prose table{margin:10px 0}.prose td,.prose th{white-space:normal}
+.hero{border-radius:18px;padding:22px 22px 18px;margin:0 0 6px;border:1px solid var(--line);
+background:linear-gradient(135deg,var(--cat-soft),rgba(30,41,59,.4) 60%)}
+.chip-cat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.04em;
+text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,.6);border:1px solid var(--cat);color:var(--cat)}
+.hero h1{margin:12px 0 6px}
+.diagram{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.diagram svg{display:block;width:100%;height:auto}
+.diagram figcaption{color:var(--dim);font-size:13px;margin-top:6px;text-align:center}
+.prose code{background:#0b1222;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+.kicker{color:#c4b5fd;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.lede{font-size:clamp(18px,3vw,21px);line-height:1.5;margin:8px 0 16px}
+.simple{background:var(--card);border-left:4px solid var(--primary);border-radius:0 14px 14px 0;padding:14px 18px;margin:16px 0;font-size:17px;line-height:1.6}
+.simple b{display:block;color:#c4b5fd;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.takeaways{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.4);border-radius:14px;padding:12px 18px;margin:16px 0}
+.takeaways h2{margin:4px 0 6px;font-size:16px}
+.formula{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:16px 0}
+.formula h2{margin:4px 0 6px;font-size:16px}
+.tests{background:rgba(51,140,237,.08);border:1px solid rgba(51,140,237,.35);border-radius:14px;padding:12px 18px;margin:16px 0}
+.tests h2{margin:4px 0 6px;font-size:16px}
+.viz{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0}
+.viz h3{margin:0 0 2px}.viz p.muted{font-size:13px;margin:0 0 8px}
+.viz svg{display:block;width:100%;height:auto}
+.viz text{fill:var(--dim);font:11px Poppins,system-ui,sans-serif}
+.viz .lab{fill:var(--text);font-weight:600}
+.viz .grid-l{stroke:#2b3a52;stroke-width:1}.viz .ref{stroke:#64748b;stroke-width:1;stroke-dasharray:4 4}
+.viz .hit{fill:transparent;cursor:crosshair}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin:6px 0 0}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.related a{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;
+margin:4px 6px 4px 0;font-size:13px;text-decoration:none}
+details.faq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.faq summary{cursor:pointer;font-weight:600;color:var(--text)}
+.cat h2{font-size:18px;margin:28px 0 10px}
+.concepts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.concept-card{display:block;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--cat);
+border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--text);transition:transform .15s,border-color .15s}
+.concept-card:hover{transform:translateY(-2px)}
+.cat-head{display:flex;align-items:center;gap:8px}
+.concept-card:hover{border-color:var(--primary)}
+.concept-card b{display:block;margin-bottom:2px}.concept-card span{color:var(--dim);font-size:13px}
+.az{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.az a{font-size:13px}
+.tip{position:fixed;pointer-events:none;background:#0b1222;border:1px solid var(--line);color:var(--text);
+font-size:12px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:9}
+.reviewed{color:var(--dim);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<nav><a href="/">Quote Studio</a><a href="/aicaptions.html">AI Captions</a><a href="/market/">Trend or Range Day</a><a href="/learn/" class=active>Learn</a><a href="/market/heikin-ashi-vs-srt.html">Research</a></nav>
+<main><div class="prose" style="max-width:980px">
+<div class="kicker"><a href="/learn/">Learn</a></div>
+<h1>Trading concepts</h1>
+<p class="lede">Clear definitions, formulas and worked examples — with charts drawn from real NIFTY data, rebuilt every trading day.</p>
+<div class="az"><a href="/learn/concepts/average-true-range.html">Average True Range (ATR)</a><a href="/learn/concepts/backtesting.html">Backtesting and overfitting</a><a href="/learn/concepts/central-pivot-range.html">Central Pivot Range (CPR)</a><a href="/learn/concepts/drawdown.html">Drawdown</a><a href="/learn/concepts/heikin-ashi.html">Heikin Ashi</a><a href="/learn/concepts/macd.html">MACD</a><a href="/learn/concepts/moving-average.html">Moving average (SMA and EMA)</a><a href="/learn/concepts/opening-range.html">Opening range</a><a href="/learn/concepts/pivot-points.html">Pivot points</a><a href="/learn/concepts/position-sizing.html">Position sizing</a><a href="/learn/concepts/profit-factor.html">Profit factor</a><a href="/learn/concepts/relative-strength-index.html">Relative Strength Index (RSI)</a><a href="/learn/concepts/risk-reward-ratio.html">Risk-reward ratio</a><a href="/learn/concepts/stop-loss.html">Stop-loss</a><a href="/learn/concepts/support-and-resistance.html">Support and resistance</a><a href="/learn/concepts/trading-costs-and-slippage.html">Trading costs and slippage</a><a href="/learn/concepts/vwap.html">VWAP (Volume Weighted Average Price)</a><a href="/learn/concepts/win-rate-and-expectancy.html">Win rate and expectancy</a></div>
+<section class="cat"><h2 class="cat-head" style="color:#eb6263"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style="color:#eb6263;flex:none"><path d="M8 1.5l5.5 2v4.2c0 3.3-2.3 5.6-5.5 6.8-3.2-1.2-5.5-3.5-5.5-6.8V3.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span style="color:var(--text)">Risk &amp; money management</span></h2><div class="concepts"><a class="concept-card" style="--cat:#eb6263" href="/learn/concepts/drawdown.html"><b>Drawdown</b><span>Drawdown is how far your account (or a price) has fallen from its highest point before making a new high.</span></a><a class="concept-card" style="--cat:#eb6263" href="/learn/concepts/position-sizing.html"><b>Position sizing</b><span>Position sizing is choosing how many shares or lots to trade so that, if your stop-loss is hit, you lose only …</span></a><a class="concept-card" style="--cat:#eb6263" href="/learn/concepts/risk-reward-ratio.html"><b>Risk-reward ratio</b><span>The risk-reward ratio compares how much you could lose on a trade (entry to stop-loss) with how much you aim t…</span></a><a class="concept-card" style="--cat:#eb6263" href="/learn/concepts/stop-loss.html"><b>Stop-loss</b><span>A stop-loss is a price, decided before you enter a trade, at which you exit to stop a loss from growing.</span></a><a class="concept-card" style="--cat:#eb6263" href="/learn/concepts/trading-costs-and-slippage.html"><b>Trading costs and slippage</b><span>Every trade pays brokerage, taxes and exchange charges, and usually fills a little worse than planned (slippag…</span></a></div></section><section class="cat"><h2 class="cat-head" style="color:#9887ef"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style="color:#9887ef;flex:none"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span style="color:var(--text)">Price levels</span></h2><div class="concepts"><a class="concept-card" style="--cat:#9887ef" href="/learn/concepts/central-pivot-range.html"><b>Central Pivot Range (CPR)</b><span>The CPR is a band of three levels built from the previous session&#x27;s high, low and close. Its width hints wheth…</span></a><a class="concept-card" style="--cat:#9887ef" href="/learn/concepts/pivot-points.html"><b>Pivot points</b><span>Pivot points are support and resistance levels for the next session, calculated from the previous session&#x27;s hi…</span></a><a class="concept-card" style="--cat:#9887ef" href="/learn/concepts/support-and-resistance.html"><b>Support and resistance</b><span>Support is a price area where falling prices have tended to stop; resistance is an area where rising prices ha…</span></a></div></section><section class="cat"><h2 class="cat-head" style="color:#338ced"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style="color:#338ced;flex:none"><path d="M1.5 12l3.5-4 3 2.5 5.5-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:var(--text)">Indicators</span></h2><div class="concepts"><a class="concept-card" style="--cat:#338ced" href="/learn/concepts/average-true-range.html"><b>Average True Range (ATR)</b><span>ATR measures a market&#x27;s typical daily movement, including overnight gaps. Traders use it to size stops, target…</span></a><a class="concept-card" style="--cat:#338ced" href="/learn/concepts/heikin-ashi.html"><b>Heikin Ashi</b><span>Heikin Ashi is a candlestick charting method that averages price data to smooth out noise, making trends easie…</span></a><a class="concept-card" style="--cat:#338ced" href="/learn/concepts/macd.html"><b>MACD</b><span>MACD (Moving Average Convergence Divergence) is the gap between a 12-day and a 26-day exponential moving avera…</span></a><a class="concept-card" style="--cat:#338ced" href="/learn/concepts/moving-average.html"><b>Moving average (SMA and EMA)</b><span>A moving average is the average price over a set number of past days, recalculated every day, used to show the…</span></a><a class="concept-card" style="--cat:#338ced" href="/learn/concepts/relative-strength-index.html"><b>Relative Strength Index (RSI)</b><span>RSI measures how strong recent up-moves are compared with recent down-moves, on a 0–100 scale. Readings above …</span></a></div></section><section class="cat"><h2 class="cat-head" style="color:#e76624"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style="color:#e76624;flex:none"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.5V8l2.5 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span style="color:var(--text)">Intraday concepts</span></h2><div class="concepts"><a class="concept-card" style="--cat:#e76624" href="/learn/concepts/opening-range.html"><b>Opening range</b><span>The opening range is the high and low made in the first minutes of the session (commonly 15 or 30 minutes). A …</span></a><a class="concept-card" style="--cat:#e76624" href="/learn/concepts/vwap.html"><b>VWAP (Volume Weighted Average Price)</b><span>VWAP is the day&#x27;s average price weighted by trading volume, calculated from the market open. It resets every d…</span></a></div></section><section class="cat"><h2 class="cat-head" style="color:#00a888"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style="color:#00a888;flex:none"><path d="M3 13V8M8 13V3M13 13V6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span style="color:var(--text)">Testing &amp; statistics</span></h2><div class="concepts"><a class="concept-card" style="--cat:#00a888" href="/learn/concepts/backtesting.html"><b>Backtesting and overfitting</b><span>Backtesting applies a strategy&#x27;s rules to historical prices to estimate how it would have performed. Overfitti…</span></a><a class="concept-card" style="--cat:#00a888" href="/learn/concepts/profit-factor.html"><b>Profit factor</b><span>Profit factor is the total money made on winning trades divided by the total money lost on losing trades. Abov…</span></a><a class="concept-card" style="--cat:#00a888" href="/learn/concepts/win-rate-and-expectancy.html"><b>Win rate and expectancy</b><span>Win rate is the share of trades that make money; expectancy is the average result per trade once both wins and…</span></a></div></section>
+<div class="disclaimer"><b>Educational analysis only — not investment advice.</b> This page is
+educational analysis based on public data and rule-based tests. It is not a recommendation to buy or sell any security, and the
+author is not a SEBI-registered investment adviser or research analyst. Data comes from public sources, may be delayed
+or wrong, and does not account for market holidays — always verify with your broker. Trading involves risk of loss.</div>
+</div></main>
+<footer>Education only · built from public market data</footer></body></html>

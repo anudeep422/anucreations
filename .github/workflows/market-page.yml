@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/market_site.py", "tools/lessons.py", ".github/workflows/market-page.yml"]
+    paths: ["tools/**", "content/**", ".github/workflows/market-page.yml"]
 
 permissions:
   contents: write
@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install pandas numpy yfinance
+      - run: pip install pandas numpy yfinance markdown pyyaml
       - name: Build pages
         run: python tools/market_site.py --ma _ma
       - name: Commit

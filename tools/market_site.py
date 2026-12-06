@@ -196,7 +196,7 @@ def head(title: str, desc: str, path: str, extra: str = "") -> str:
 
 def nav(active: str) -> str:
     items = [("/", "Quote Studio", ""), ("/aicaptions.html", "AI Captions", ""),
-             ("/market/", "Trend or Range Day", "today"), ("/learn/", "Lessons", "learn"),
+             ("/market/", "Trend or Range Day", "today"), ("/learn/", "Learn", "learn"),
              ("/market/heikin-ashi-vs-srt.html", "Research", "research")]
     return "<nav>" + "".join(f'<a href="{h}"{" class=active" if k == active else ""}>{esc(t)}</a>'
                              for h, t, k in items) + "</nav>"
@@ -596,6 +596,7 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import srt  # noqa: E402  (from market-analyser)
     import lessons as LS  # noqa: E402  (tools/lessons.py)
+    import concepts as CO  # noqa: E402  (tools/concepts.py)
     generated = pd.Timestamp.now(tz=IST).to_pydatetime()
     OUT.mkdir(exist_ok=True)
     (OUT / "heikin-ashi-vs-srt.html").write_text(article_page(ma, generated))
@@ -605,6 +606,7 @@ def main():
     learn.mkdir(exist_ok=True)
     (learn / "index.html").write_text(LS.index_page(all_lessons, head, nav, DISCLAIMER))
     urls.append(("learn/", "weekly", "0.8"))
+    urls += [(u, "weekly", "0.7") for u in CO.build(ROOT, srt, head, nav, DISCLAIMER, generated)]
     for les in all_lessons:
         (learn / f"{les['slug']}.html").write_text(LS.lesson_page(les, all_lessons, head, nav, DISCLAIMER))
         urls.append((f"learn/{les['slug']}.html", "monthly", "0.7"))
