@@ -1,0 +1,157 @@
+//@version=5
+// Session Regime Trend (SRT) — an intraday regime + breakout indicator for NSE (NIFTY / BANKNIFTY / F&O stocks)
+// Designed for 5-minute charts, IST session 09:15-15:30.
+//
+// Idea: Heikin Ashi loses money intraday because it flips colour in every sideways move.
+// SRT only trades when THREE independent filters agree the market is trending:
+//   1. Day filter   — today's Central Pivot Range (CPR) is narrow vs the last 60 days (trend-day candidate)
+//   2. Bar filter   — Kaufman Efficiency Ratio >= threshold (price is moving, not churning)
+//   3. Structure    — breakout of the 30-min Opening Range AND on the right side of the session TWAP
+// It also skips the NSE-specific noise windows: the opening 30 minutes, the lunch lull,
+// and the afternoon of weekly-expiry day (pinning). Exits use an ATR chandelier trail; flat by 15:10.
+indicator("Session Regime Trend (SRT) - NSE", shorttitle="SRT", overlay=true, max_labels_count=500)
+
+grpC = "Core"
+orMins   = input.int(30, "Opening range (minutes)", minval=5, group=grpC)
+erLen    = input.int(12, "Efficiency ratio length (bars)", minval=2, group=grpC)
+erTh     = input.float(0.50, "Min efficiency ratio", step=0.05, group=grpC)
+atrLen   = input.int(14, "ATR length", group=grpC)
+atrMult  = input.float(3.5, "ATR trailing-stop multiple", step=0.25, group=grpC)
+cprLen   = input.int(60, "CPR width lookback (days)", group=grpC)
+cprPct   = input.float(50, "Trade only if CPR width percentile <=", minval=0, maxval=100, group=grpC)
+maxTr    = input.int(2, "Max entries per day", minval=1, group=grpC)
+
+grpS = "Sessions (IST)"
+entrySess = input.session("0915-1450", "Entry window", group=grpS)
+lunchSess = input.session("1200-1315", "No-entry lunch window", group=grpS)
+expDay    = input.string("Tuesday", "Weekly expiry day", options=["Tuesday", "Thursday", "None"], group=grpS)
+expSess   = input.session("1330-1530", "No-entry window on expiry day", group=grpS)
+flatSess  = input.session("1510-1530", "Force-flat window", group=grpS)
+
+grpV = "Display"
+showCpr = input.bool(true, "Show CPR", group=grpV)
+showBg  = input.bool(true, "Shade no-trade regime", group=grpV)
+
+tz = "Asia/Kolkata"
+inSess(s) => not na(time(timeframe.period, s, tz))
+
+newDay = timeframe.change("D")
+inFlat  = inSess(flatSess)
+inEntry = inSess(entrySess)
+inLunch = inSess(lunchSess)
+inExpW  = inSess(expSess)
+
+// ---- Session TWAP (anchored mean of typical price) ----
+var float tpSum = 0.0
+var int   tpCnt = 0
+if newDay
+    tpSum := 0.0
+    tpCnt := 0
+tpSum += hlc3
+tpCnt += 1
+twap = tpSum / tpCnt
+
+// ---- Opening range ----
+var float orH = na
+var float orL = na
+var int   dayStart = na
+if newDay
+    orH := high
+    orL := low
+    dayStart := time
+orDone = time >= dayStart + orMins * 60000
+if not newDay and not orDone
+    orH := math.max(orH, high)
+    orL := math.min(orL, low)
+
+// ---- Efficiency ratio & ATR ----
+noise = math.sum(math.abs(ta.change(close)), erLen)
+er = noise > 0 ? math.abs(close - close[erLen]) / noise : 0.0
+atrV = ta.atr(atrLen)
+
+// ---- CPR (from previous day) and its width percentile ----
+cprWidth() =>
+    p  = hlc3
+    bc = (high + low) / 2
+    tc = 2 * p - bc
+    math.abs(tc - bc) / p
+[cprRank, pvP, pvBC, pvTC] = request.security(syminfo.tickerid, "D", [ta.percentrank(cprWidth(), cprLen)[1], hlc3[1], ((high + low) / 2)[1], (2 * hlc3 - (high + low) / 2)[1]], lookahead=barmerge.lookahead_on)
+narrowCpr = cprRank <= cprPct
+
+// ---- Expiry day ----
+dow = dayofweek(time, tz)
+isExp = expDay == "Tuesday" ? dow == dayofweek.tuesday : expDay == "Thursday" ? dow == dayofweek.thursday : false
+
+// ---- State machine (signals on bar close) ----
+var int   pos  = 0
+var float stop = na
+var int   nTr  = 0
+if newDay
+    pos  := 0
+    nTr  := 0
+    stop := na
+
+longEntry = false
+shortEntry = false
+longExit = false
+shortExit = false
+
+if inFlat
+    if pos == 1
+        longExit := true
+    if pos == -1
+        shortExit := true
+    pos := 0
+else if pos == 1
+    stop := math.max(stop, high - atrMult * atrV)
+    if close < stop
+        longExit := true
+        pos := 0
+else if pos == -1
+    stop := math.min(stop, low + atrMult * atrV)
+    if close > stop
+        shortExit := true
+        pos := 0
+
+regimeOk = narrowCpr and er >= erTh
+canEnter = pos == 0 and orDone and nTr < maxTr and inEntry and not inLunch and not (isExp and inExpW) and not inFlat and regimeOk
+if canEnter
+    if close > orH and close > twap
+        longEntry := true
+        pos := 1
+        stop := close - atrMult * atrV
+        nTr += 1
+    else if close < orL and close < twap
+        shortEntry := true
+        pos := -1
+        stop := close + atrMult * atrV
+        nTr += 1
+
+// ---- Plots ----
+plot(twap, "Session TWAP", color=color.new(color.orange, 0), linewidth=2)
+plot(orDone ? orH : na, "OR High", color=color.new(color.teal, 0), style=plot.style_linebr)
+plot(orDone ? orL : na, "OR Low", color=color.new(color.maroon, 0), style=plot.style_linebr)
+plot(pos != 0 ? stop : na, "Trailing stop", color=pos == 1 ? color.lime : color.red, style=plot.style_linebr, linewidth=2)
+plot(showCpr ? pvTC : na, "CPR TC", color=color.new(color.blue, 60), style=plot.style_linebr)
+plot(showCpr ? pvP : na, "CPR Pivot", color=color.new(color.blue, 30), style=plot.style_linebr)
+plot(showCpr ? pvBC : na, "CPR BC", color=color.new(color.blue, 60), style=plot.style_linebr)
+bgcolor(showBg and not regimeOk ? color.new(color.gray, 90) : na, title="No-trade regime")
+
+plotshape(longEntry, "Long", shape.triangleup, location.belowbar, color.lime, size=size.small, text="BUY")
+plotshape(shortEntry, "Short", shape.triangledown, location.abovebar, color.red, size=size.small, text="SELL")
+plotshape(longExit, "Exit long", shape.xcross, location.abovebar, color.gray, size=size.tiny)
+plotshape(shortExit, "Exit short", shape.xcross, location.belowbar, color.gray, size=size.tiny)
+
+alertcondition(longEntry, "SRT Buy", "SRT BUY {{ticker}} @ {{close}}")
+alertcondition(shortEntry, "SRT Sell", "SRT SELL {{ticker}} @ {{close}}")
+alertcondition(longExit or shortExit, "SRT Exit", "SRT EXIT {{ticker}} @ {{close}}")
+
+// ---- Status panel ----
+var table tb = table.new(position.top_right, 2, 3, bgcolor=color.new(color.black, 80))
+if barstate.islast
+    table.cell(tb, 0, 0, "Day", text_color=color.white)
+    table.cell(tb, 1, 0, narrowCpr ? "Trend-day (narrow CPR)" : "Range-day: stand aside", text_color=narrowCpr ? color.lime : color.gray)
+    table.cell(tb, 0, 1, "Efficiency", text_color=color.white)
+    table.cell(tb, 1, 1, str.tostring(er, "#.00") + (er >= erTh ? "  trending" : "  choppy"), text_color=er >= erTh ? color.lime : color.gray)
+    table.cell(tb, 0, 2, "Position", text_color=color.white)
+    table.cell(tb, 1, 2, pos == 1 ? "LONG" : pos == -1 ? "SHORT" : "FLAT", text_color=pos == 1 ? color.lime : pos == -1 ? color.red : color.white)
