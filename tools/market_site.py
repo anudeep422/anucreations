@@ -196,13 +196,14 @@ def head(title: str, desc: str, path: str, extra: str = "") -> str:
 
 def nav(active: str) -> str:
     items = [("/", "Quote Studio", ""), ("/aicaptions.html", "AI Captions", ""),
-             ("/market/", "Trend or Range Day", "today"), ("/market/heikin-ashi-vs-srt.html", "Research", "research")]
+             ("/market/", "Trend or Range Day", "today"), ("/learn/", "Lessons", "learn"),
+             ("/market/heikin-ashi-vs-srt.html", "Research", "research")]
     return "<nav>" + "".join(f'<a href="{h}"{" class=active" if k == active else ""}>{esc(t)}</a>'
                              for h, t, k in items) + "</nav>"
 
 
-DISCLAIMER = """<div class="disclaimer"><b>Educational analysis only — not investment advice.</b> This page shows
-rule-based levels and a statistical day-type filter. It is not a recommendation to buy or sell any security, and the
+DISCLAIMER = """<div class="disclaimer"><b>Educational analysis only — not investment advice.</b> This page is
+educational analysis based on public data and rule-based tests. It is not a recommendation to buy or sell any security, and the
 author is not a SEBI-registered investment adviser or research analyst. Data comes from public sources, may be delayed
 or wrong, and does not account for market holidays — always verify with your broker. Trading involves risk of loss.</div>"""
 
@@ -275,7 +276,8 @@ def stocks_table(rows: list[dict]) -> str:
             'tr.style.display=!v||tr.dataset.s.indexOf(v)>-1?"":"none"})})})();</script>')
 
 
-def daily_page(n: dict, stocks: list[dict], generated: datetime, archive: list[str], path: str) -> str:
+def daily_page(n: dict, stocks: list[dict], generated: datetime, archive: list[str], path: str,
+               lesson_box: str = "") -> str:
     d = n["date"]
     day = f"{d:%A}, {d.day} {d:%B %Y}"
     short = f"{d.day} {d:%b %Y}"
@@ -323,6 +325,7 @@ def daily_page(n: dict, stocks: list[dict], generated: datetime, archive: list[s
  </section>
 </div>
 {stocks_block}
+{lesson_box}
 <h2>How to read this</h2>
 <ul class="clean">
  <li><b>CPR</b> (Central Pivot Range) is built from yesterday's high, low and close. Its width, ranked against the last 60 days, is the day-type filter.</li>
@@ -590,20 +593,34 @@ def main():
     a = ap.parse_args()
     ma = Path(a.ma).resolve()
     sys.path.insert(0, str(ma))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     import srt  # noqa: E402  (from market-analyser)
+    import lessons as LS  # noqa: E402  (tools/lessons.py)
     generated = pd.Timestamp.now(tz=IST).to_pydatetime()
     OUT.mkdir(exist_ok=True)
     (OUT / "heikin-ashi-vs-srt.html").write_text(article_page(ma, generated))
     urls = [("market/heikin-ashi-vs-srt.html", "weekly", "0.8")]
-    if not a.article_only:
+    all_lessons = LS.build(ma)
+    learn = ROOT / "learn"
+    learn.mkdir(exist_ok=True)
+    (learn / "index.html").write_text(LS.index_page(all_lessons, head, nav, DISCLAIMER))
+    urls.append(("learn/", "weekly", "0.8"))
+    for les in all_lessons:
+        (learn / f"{les['slug']}.html").write_text(LS.lesson_page(les, all_lessons, head, nav, DISCLAIMER))
+        urls.append((f"learn/{les['slug']}.html", "monthly", "0.7"))
+    weekend = pd.Timestamp.now(tz=IST).weekday() >= 5
+    if weekend and not a.article_only:
+        print("Weekend: market closed, daily page not rebuilt (article and lessons only)")
+    if not a.article_only and not weekend:
         n = nifty_setup(srt)
         stocks = [] if a.no_stocks else stock_setups(ma, n["date"])
         days = OUT / "days"
         days.mkdir(exist_ok=True)
         stamp = f"{n['date']:%Y-%m-%d}"
         archive = sorted({p.stem for p in days.glob("*.html")} - {stamp}, reverse=True)
-        (OUT / "index.html").write_text(daily_page(n, stocks, generated, archive, "market/"))
-        (days / f"{stamp}.html").write_text(daily_page(n, stocks, generated, archive, f"market/days/{stamp}.html"))
+        box = LS.lesson_of_day_box(all_lessons, n["date"])
+        (OUT / "index.html").write_text(daily_page(n, stocks, generated, archive, "market/", box))
+        (days / f"{stamp}.html").write_text(daily_page(n, stocks, generated, archive, f"market/days/{stamp}.html", box))
         (OUT / "today.json").write_text(json.dumps({"nifty": n, "stocks": stocks}, indent=1, default=str))
         urls += [("market/", "daily", "0.9"), (f"market/days/{stamp}.html", "monthly", "0.5")]
         print(f"NIFTY {stamp}: {'trend' if n['narrow'] else 'range'} (CPR pct {n['cpr_pct']:.0f}); stocks: {len(stocks)}, "

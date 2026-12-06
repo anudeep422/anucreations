@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["tools/market_site.py", ".github/workflows/market-page.yml"]
+    paths: ["tools/market_site.py", "tools/lessons.py", ".github/workflows/market-page.yml"]
 
 permissions:
   contents: write
@@ -37,7 +37,7 @@ jobs:
         run: |
           git config user.name "market-page-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add market/ sitemap.xml
+          git add market/ learn/ sitemap.xml
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Market page $(date -u +%F)"
           git pull --rebase
