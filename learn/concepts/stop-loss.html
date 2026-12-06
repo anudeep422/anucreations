@@ -88,7 +88,7 @@ text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(15
 .kicker{color:#c4b5fd;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .lede{font-size:clamp(18px,3vw,21px);line-height:1.5;margin:8px 0 16px}
 .simple{background:var(--card);border-left:4px solid var(--primary);border-radius:0 14px 14px 0;padding:14px 18px;margin:16px 0;font-size:17px;line-height:1.6}
-.simple b{display:block;color:#c4b5fd;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.simple > b{display:block;color:#c4b5fd;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .takeaways{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.4);border-radius:14px;padding:12px 18px;margin:16px 0}
 .takeaways h2{margin:4px 0 6px;font-size:16px}
 .formula{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:16px 0}
@@ -120,6 +120,15 @@ border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--text);tran
 .tip{position:fixed;pointer-events:none;background:#0b1222;border:1px solid var(--line);color:var(--text);
 font-size:12px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:9}
 .reviewed{color:var(--dim);font-size:12px;margin-top:20px}
+
+.tested{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:18px 0}
+.tested h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.verdict-chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 11px;border:1px solid}
+.tested table td,.tested table th{white-space:normal}
+.tested .plain{font-size:15px;margin:8px 0}
+.groups{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:16px 0}
+.group{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--g);border-radius:12px;padding:12px 14px}
+.group b{display:block;margin-bottom:4px}.group span{font-size:13px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -151,6 +160,7 @@ font-size:12px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1
 <li><strong>Widening the stop</strong> as price approaches it.</li>
 <li><strong>Ignoring gaps:</strong> a stock can open below your stop, so the loss can be larger than planned. Size positions with that in mind.</li>
 </ul>
+
 
 
 <h2>Frequently asked questions</h2><details class="faq"><summary>Should I move my stop-loss if the price comes close to it?</summary><p>Moving a stop further away to avoid being stopped out turns a small planned loss into a big unplanned one. Move stops only in the direction of the trade (to lock in profit), never against it.</p></details><details class="faq"><summary>Is a tight stop-loss always safer?</summary><p>No. A stop inside the normal daily movement gets hit by random noise. A stop placed beyond a level and at least about one ATR away is usually more reliable — and you reduce quantity to keep the rupee risk the same.</p></details><details class="faq"><summary>What is a trailing stop-loss?</summary><p>A stop that moves up behind price in a long trade (or down in a short trade) as the trade goes your way, locking in part of the profit. It never moves back.</p></details>

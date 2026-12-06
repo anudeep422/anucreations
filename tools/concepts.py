@@ -22,6 +22,7 @@ import pandas as pd
 import yaml
 
 import diagrams as DG
+import tested as TS
 
 esc = html.escape
 CONTENT = Path(__file__).resolve().parents[1] / "content" / "concepts"
@@ -58,7 +59,7 @@ text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(15
 .kicker{color:#c4b5fd;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .lede{font-size:clamp(18px,3vw,21px);line-height:1.5;margin:8px 0 16px}
 .simple{background:var(--card);border-left:4px solid var(--primary);border-radius:0 14px 14px 0;padding:14px 18px;margin:16px 0;font-size:17px;line-height:1.6}
-.simple b{display:block;color:#c4b5fd;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.simple > b{display:block;color:#c4b5fd;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .takeaways{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.4);border-radius:14px;padding:12px 18px;margin:16px 0}
 .takeaways h2{margin:4px 0 6px;font-size:16px}
 .formula{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:16px 0}
@@ -128,8 +129,9 @@ def load() -> list[dict]:
     return out
 
 
-def md(text: str) -> str:
-    return markdown.markdown(text or "", extensions=["tables", "sane_lists"])
+def md(text: str, breaks: bool = False) -> str:
+    ext = ["tables", "sane_lists"] + (["nl2br"] if breaks else [])
+    return markdown.markdown(text or "", extensions=ext)
 
 
 # --------------------------------------------------------------------------- data + charts
@@ -282,9 +284,10 @@ def live_example(slug: str, lv: dict) -> str:
 
 # --------------------------------------------------------------------------- pages
 
-def concept_page(c: dict, by_slug: dict, chart_html: dict, lv: dict, head, nav, disclaimer: str, built) -> str:
+def concept_page(c: dict, by_slug: dict, chart_html: dict, lv: dict, head, nav, disclaimer: str, built,
+                 tested_data: dict | None = None) -> str:
     take = "".join(f"<li>{esc(t)}</li>" for t in c.get("takeaways", []))
-    formula = f'<div class="formula"><h2>The maths (optional)</h2>{md(c["formula"])}</div>' if c.get("formula") else ""
+    formula = f'<div class="formula"><h2>The maths (optional)</h2>{md(c["formula"], breaks=True)}</div>' if c.get("formula") else ""
     simple = f'<div class="simple"><b>In simple words</b>{md(c["simple"])}</div>' if c.get("simple") else ""
     chart = chart_html.get(c.get("chart", ""), "")
     tests = f'<div class="tests"><h2>What our tests found</h2>{md(c["tests"])}</div>' if c.get("tests") else ""
@@ -300,7 +303,8 @@ def concept_page(c: dict, by_slug: dict, chart_html: dict, lv: dict, head, nav, 
     body = md(c["body"]).replace("<!-- chart -->", chart).replace("<!-- live -->", live_example(c["slug"], lv))
     if "<!-- chart -->" not in c["body"] and chart:
         body = chart + body
-    return head(title, c["summary"], f"learn/concepts/{c['slug']}.html", CONCEPT_CSS) + nav("learn") + f"""
+    tested_box = TS.box(c["slug"], tested_data)
+    return head(title, c["summary"], f"learn/concepts/{c['slug']}.html", CONCEPT_CSS + TS.TESTED_CSS) + nav("learn") + f"""
 <main><article class="prose">
 <div class="hero" style="--cat:{CAT_STYLE[c['category']][0]};--cat-soft:{CAT_STYLE[c['category']][0]}22">
 <div class="kicker"><a href="/learn/concepts/">Concepts</a></div>
@@ -312,6 +316,7 @@ def concept_page(c: dict, by_slug: dict, chart_html: dict, lv: dict, head, nav, 
 {DG.diagram(c['slug'])}
 <div class="takeaways"><h2>Key points</h2><ul class="clean">{take}</ul></div>
 {body}
+{tested_box}
 {formula}
 {tests}
 {('<h2>Frequently asked questions</h2>' + faq_html) if faqs else ''}
@@ -367,8 +372,16 @@ def build(root: Path, srt, head, nav, disclaimer: str, built) -> list[str]:
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(index_page(concepts, head, nav, disclaimer))
     paths = ["learn/concepts/"]
+    ma = Path(srt.__file__).resolve().parent
+    tdata = TS.load(ma)
+    if tdata:
+        missing = [r["concept"] for r in tdata["signals"].values() if r["concept"] not in by_slug]
+        if missing:
+            raise ValueError(f"tested signals point to missing concept pages: {missing}")
+        (root / "learn" / "tested.html").write_text(TS.page(tdata, ma, head, nav, disclaimer, CONCEPT_CSS, TIP_JS))
+        paths.append("learn/tested.html")
     for c in concepts:
-        (out / f"{c['slug']}.html").write_text(concept_page(c, by_slug, ch, lv, head, nav, disclaimer, built))
+        (out / f"{c['slug']}.html").write_text(concept_page(c, by_slug, ch, lv, head, nav, disclaimer, built, tdata))
         paths.append(f"learn/concepts/{c['slug']}.html")
     print(f"concepts: {len(concepts)} pages, charts: {len(ch)}")
     return paths

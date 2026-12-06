@@ -88,7 +88,7 @@ text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(15
 .kicker{color:#c4b5fd;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .lede{font-size:clamp(18px,3vw,21px);line-height:1.5;margin:8px 0 16px}
 .simple{background:var(--card);border-left:4px solid var(--primary);border-radius:0 14px 14px 0;padding:14px 18px;margin:16px 0;font-size:17px;line-height:1.6}
-.simple b{display:block;color:#c4b5fd;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.simple > b{display:block;color:#c4b5fd;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .takeaways{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.4);border-radius:14px;padding:12px 18px;margin:16px 0}
 .takeaways h2{margin:4px 0 6px;font-size:16px}
 .formula{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:16px 0}
@@ -120,6 +120,15 @@ border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--text);tran
 .tip{position:fixed;pointer-events:none;background:#0b1222;border:1px solid var(--line);color:var(--text);
 font-size:12px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:9}
 .reviewed{color:var(--dim);font-size:12px;margin-top:20px}
+
+.tested{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:18px 0}
+.tested h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.verdict-chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 11px;border:1px solid}
+.tested table td,.tested table th{white-space:normal}
+.tested .plain{font-size:15px;margin:8px 0}
+.groups{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:16px 0}
+.group{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--g);border-radius:12px;padding:12px 14px}
+.group b{display:block;margin-bottom:4px}.group span{font-size:13px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -149,6 +158,18 @@ font-size:12px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1
 <li>Expecting crossovers to work in sideways markets — they flip back and forth and cause many small losses.</li>
 <li>Forgetting the lag: by the time a long average turns, much of the move may be over.</li>
 </ul>
+
+<section class="tested" aria-label="Tested on NIFTY">
+<h2>Tested on NIFTY <span class="verdict-chip" style="color:#eb6263;border-color:#eb6263">✕ Lost money</span></h2>
+<p class="small muted">Rule tested: Long while EMA 9 is above EMA 21, short while below. 5-minute candles, intraday only, cost 0.03% per trade,
+judged on 2023–2026. Textbook settings, never tuned.</p>
+<p class="plain"><b>In simple words:</b> It found a real edge before costs — but it traded so often that brokerage, taxes and slippage ate all of it.</p>
+<div class="scroll"><table><thead><tr><th>Version</th><th class="num">Trades a day</th><th class="num">Win rate</th>
+<th class="num">Profit factor before costs</th><th class="num">Profit factor after costs</th><th class="num">Net after costs</th><th>Verdict</th></tr></thead>
+<tbody><tr><td>Every signal</td><td class='num'>3.6</td><td class='num'>33%</td><td class='num'>1.18</td><td class='num'>0.89</td><td class='num'>-45.9%</td><td><span class="verdict-chip" style="color:#eb6263;border-color:#eb6263">✕ Lost money</span></td></tr><tr><td>Trend days only</td><td class='num'>1.8</td><td class='num'>33%</td><td class='num'>1.27</td><td class='num'>0.93</td><td class='num'>-12.7%</td><td><span class="verdict-chip" style="color:#eb6263;border-color:#eb6263">✕ Lost money</span></td></tr></tbody></table></div>
+<p class="small muted" style="margin:8px 0 0">Profit factor above 1 = made money. "Trend days only" trades just on days with a narrow
+<a href="/learn/concepts/central-pivot-range.html">CPR</a>. <a href="/learn/tested.html">Compare all tested indicators →</a></p>
+</section>
 <div class="formula"><h2>The maths (optional)</h2><p><strong>SMA = (Sum of last N closes) ÷ N</strong></p>
 <p><strong>EMA today = α × Close today + (1 − α) × EMA yesterday</strong>, with <strong>α = 2 ÷ (N + 1)</strong></p></div>
 
