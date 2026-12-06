@@ -325,10 +325,15 @@ def index_page(all_lessons: list[dict], head, nav, disclaimer: str) -> str:
                 "learn/", LESSON_CSS) + nav("learn") + f"""
 <main><div class="prose">
 <div class="kicker">Learn</div>
-<h1>Lose less first</h1>
+<h1>Learn: lose less first</h1>
 <p class="hook">A SEBI study (2024) found about 9 in 10 individual F&amp;O traders lost money over three years. Most losses come from a
 few repeatable mistakes. These lessons show each one with real test data — and what to do instead.</p>
 <div class="lessons">{cards}</div>
+<h2 style="margin-top:32px">Trading concepts, explained simply</h2>
+<p>Stop-loss, RSI, ATR, CPR, VWAP, drawdown and more — what each one means in plain words, with live NIFTY charts and
+what our own tests found.</p>
+<a class="lesson-card" href="/learn/concepts/"><span class="n">Concepts A–Z</span><b>Browse all trading concepts →</b>
+<span>Plain-English definitions, examples and live charts.</span></a>
 <p class="muted small" style="margin-top:18px">No stock tips, no buy or sell calls — just habits that, in our tests, reduced losses.</p>
 {disclaimer}
 </div></main>

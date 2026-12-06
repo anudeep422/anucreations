@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk-reward ratio: Definition, Formula &amp; Example | Trading Concepts</title>
+<meta name="description" content="The risk-reward ratio compares how much you could lose on a trade (entry to stop-loss) with how much you aim to make (entry to target).">
+<link rel="canonical" href="https://quote-studio-pro.netlify.app/learn/concepts/risk-reward-ratio.html">
+<meta property="og:title" content="Risk-reward ratio: Definition, Formula &amp; Example | Trading Concepts">
+<meta property="og:description" content="The risk-reward ratio compares how much you could lose on a trade (entry to stop-loss) with how much you aim to make (entry to target).">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://quote-studio-pro.netlify.app/learn/concepts/risk-reward-ratio.html">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card-2:#172033;--line:#334155;--text:#e2e8f0;--dim:#94a3b8;
+--primary:#8b5cf6;--primary-soft:rgba(139,92,246,.14);--trend:#338ced;--trend-soft:rgba(51,140,237,.14);
+--range:#94a3b8;--range-soft:rgba(148,163,184,.12);--warn:#fbb315;--up:#338ced;--down:#eb6263;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Poppins,system-ui,sans-serif}
+a{color:#c4b5fd}
+nav{background:var(--card);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;gap:18px;
+justify-content:center;flex-wrap:wrap}
+nav a{color:var(--text);text-decoration:none;font-size:13px;font-weight:600;opacity:.7}
+nav a.active{opacity:1;border-bottom:2px solid var(--primary);padding-bottom:4px}
+main{max-width:980px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:20px;margin:40px 0 12px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 8px}
+.sub{color:var(--dim);margin:0 0 24px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.grid{display:grid;gap:16px}
+@media(min-width:760px){.grid.two{grid-template-columns:1.1fr .9fr}}
+.chip{display:inline-flex;align-items:center;gap:8px;font-weight:700;border-radius:999px;padding:6px 14px;font-size:14px}
+.chip.trend{background:var(--trend-soft);color:#8cc0f7;border:1px solid rgba(51,140,237,.45)}
+.chip.range{background:var(--range-soft);color:#cbd5e1;border:1px solid rgba(148,163,184,.4)}
+.chip svg{flex:none}
+.verdict{font-size:clamp(28px,6vw,44px);font-weight:800;line-height:1.1;margin:14px 0 6px;letter-spacing:-.02em}
+.muted{color:var(--dim)}
+.small{font-size:13px}
+.meter{margin:18px 0 6px}
+.meter-track{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--trend) 0 50%,#475569 50% 100%)}
+.meter-mark{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:var(--text);transform:translateX(-2px)}
+.meter-half{position:absolute;top:-4px;left:50%;width:2px;height:18px;background:var(--bg)}
+.meter-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:8px}
+.note{display:flex;gap:10px;align-items:flex-start;background:rgba(251,179,21,.08);border:1px solid rgba(251,179,21,.35);
+border-radius:12px;padding:10px 12px;font-size:13px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--primary-soft)}
+.lv-r td:first-child{color:#f4a3a4}.lv-s td:first-child{color:#8cc0f7}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--line)}
+.scroll table{min-width:620px}
+.scroll th,.scroll td{background:var(--card)}
+.scroll tr.trend-row td{background:#1b2a44}
+input[type=search]{width:100%;max-width:320px;background:var(--card-2);color:var(--text);border:1px solid var(--line);
+border-radius:10px;padding:10px 12px;font:inherit;margin:0 0 12px}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+.tag.trend{background:var(--trend-soft);color:#8cc0f7}.tag.range{background:var(--range-soft);color:#cbd5e1}
+.cands{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.cand{background:var(--card);border:1px solid rgba(51,140,237,.45);border-radius:14px;padding:14px}
+.cand b{font-size:16px}
+.kv{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+.kv span:last-child{color:var(--text);font-family:"JetBrains Mono",ui-monospace,monospace}
+.disclaimer{margin-top:48px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:18px}
+.cta{display:inline-block;background:var(--primary);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;
+border-radius:12px;margin-top:8px}
+ul.clean{padding-left:18px;margin:8px 0}ul.clean li{margin:4px 0}
+.archive a{margin-right:12px;font-size:13px;white-space:nowrap}
+footer{color:var(--dim);font-size:12px;text-align:center;padding:24px 16px}
+
+.prose{max-width:760px}.prose p{margin:12px 0}
+.prose h2{margin-top:32px}
+.prose table{margin:10px 0}.prose td,.prose th{white-space:normal}
+.hero{border-radius:18px;padding:22px 22px 18px;margin:0 0 6px;border:1px solid var(--line);
+background:linear-gradient(135deg,var(--cat-soft),rgba(30,41,59,.4) 60%)}
+.chip-cat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.04em;
+text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,.6);border:1px solid var(--cat);color:var(--cat)}
+.hero h1{margin:12px 0 6px}
+.diagram{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.diagram svg{display:block;width:100%;height:auto}
+.diagram figcaption{color:var(--dim);font-size:13px;margin-top:6px;text-align:center}
+.prose code{background:#0b1222;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+.kicker{color:#c4b5fd;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.lede{font-size:clamp(18px,3vw,21px);line-height:1.5;margin:8px 0 16px}
+.simple{background:var(--card);border-left:4px solid var(--primary);border-radius:0 14px 14px 0;padding:14px 18px;margin:16px 0;font-size:17px;line-height:1.6}
+.simple b{display:block;color:#c4b5fd;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.takeaways{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.4);border-radius:14px;padding:12px 18px;margin:16px 0}
+.takeaways h2{margin:4px 0 6px;font-size:16px}
+.formula{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:16px 0}
+.formula h2{margin:4px 0 6px;font-size:16px}
+.tests{background:rgba(51,140,237,.08);border:1px solid rgba(51,140,237,.35);border-radius:14px;padding:12px 18px;margin:16px 0}
+.tests h2{margin:4px 0 6px;font-size:16px}
+.viz{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0}
+.viz h3{margin:0 0 2px}.viz p.muted{font-size:13px;margin:0 0 8px}
+.viz svg{display:block;width:100%;height:auto}
+.viz text{fill:var(--dim);font:11px Poppins,system-ui,sans-serif}
+.viz .lab{fill:var(--text);font-weight:600}
+.viz .grid-l{stroke:#2b3a52;stroke-width:1}.viz .ref{stroke:#64748b;stroke-width:1;stroke-dasharray:4 4}
+.viz .hit{fill:transparent;cursor:crosshair}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin:6px 0 0}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.related a{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;
+margin:4px 6px 4px 0;font-size:13px;text-decoration:none}
+details.faq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+details.faq summary{cursor:pointer;font-weight:600;color:var(--text)}
+.cat h2{font-size:18px;margin:28px 0 10px}
+.concepts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.concept-card{display:block;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--cat);
+border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--text);transition:transform .15s,border-color .15s}
+.concept-card:hover{transform:translateY(-2px)}
+.cat-head{display:flex;align-items:center;gap:8px}
+.concept-card:hover{border-color:var(--primary)}
+.concept-card b{display:block;margin-bottom:2px}.concept-card span{color:var(--dim);font-size:13px}
+.az{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.az a{font-size:13px}
+.tip{position:fixed;pointer-events:none;background:#0b1222;border:1px solid var(--line);color:var(--text);
+font-size:12px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:9}
+.reviewed{color:var(--dim);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<nav><a href="/">Quote Studio</a><a href="/aicaptions.html">AI Captions</a><a href="/market/">Trend or Range Day</a><a href="/learn/" class=active>Learn</a><a href="/market/heikin-ashi-vs-srt.html">Research</a></nav>
+<main><article class="prose">
+<div class="hero" style="--cat:#eb6263;--cat-soft:#eb626322">
+<div class="kicker"><a href="/learn/concepts/">Concepts</a></div>
+<span class="chip-cat"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="color:#eb6263;flex:none"><path d="M8 1.5l5.5 2v4.2c0 3.3-2.3 5.6-5.5 6.8-3.2-1.2-5.5-3.5-5.5-6.8V3.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> Risk &amp; money management</span>
+<h1>Risk-reward ratio</h1>
+<p class="lede" style="margin-bottom:0">The risk-reward ratio compares how much you could lose on a trade (entry to stop-loss) with how much you aim to make (entry to target).</p>
+</div>
+<div class="simple"><b>In simple words</b><p>Before a trade, ask: <em>if I'm wrong, how much do I lose? If I'm right, how much do I gain?</em> If you can lose ₹10 but hope to gain ₹20, that's 1:2. It's like a shop: you only stock items where the profit is worth the risk of them not selling.</p></div>
+<figure class="diagram"><svg viewBox="0 0 720 300" role="img" aria-label="Risk-reward: risk ₹15 to aim for ₹30 is a 1:2 ratio" style="font-family:Poppins,system-ui,sans-serif"><rect x="250.0" y="50.0" width="120.0" height="120.0" rx="8" fill="rgba(51,140,237,.16)" stroke="#338ced"/><rect x="250.0" y="170.0" width="120.0" height="60.0" rx="8" fill="rgba(235,98,99,.16)" stroke="#eb6263"/><line x1="200.0" y1="170.0" x2="420.0" y2="170.0" stroke="#e2e8f0" stroke-width="2"/><text x="430.0" y="175.0" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="start">Entry ₹1,200</text><text x="430.0" y="55.0" fill="#338ced" font-size="13" font-weight="700" text-anchor="start">Target ₹1,230</text><text x="430.0" y="235.0" fill="#eb6263" font-size="13" font-weight="700" text-anchor="start">Stop ₹1,185</text><text x="310.0" y="115.0" fill="#338ced" font-size="14" font-weight="700" text-anchor="middle">Reward ₹30</text><text x="310.0" y="205.0" fill="#eb6263" font-size="14" font-weight="700" text-anchor="middle">Risk ₹15</text><text x="60.0" y="120.0" fill="#e2e8f0" font-size="40" font-weight="800" text-anchor="start">1 : 2</text><text x="60.0" y="148.0" fill="#94a3b8" font-size="13" font-weight="500" text-anchor="start">risk : reward</text><text x="60.0" y="270.0" fill="#94a3b8" font-size="12" font-weight="500" text-anchor="start">You need to win more than 1 in 3 trades to break even (before costs).</text></svg><figcaption>Risk-reward: risk ₹15 to aim for ₹30 is a 1:2 ratio</figcaption></figure>
+<div class="takeaways"><h2>Key points</h2><ul class="clean"><li>Risk-reward = (target − entry) ÷ (entry − stop) for a buy.</li><li>A higher ratio lets you be profitable with a lower win rate.</li><li>The target must be realistic — usually the next resistance or support level.</li><li>Risk-reward alone says nothing about how often the target is reached.</li></ul></div>
+<h2>How it works</h2>
+<p>Every trade has a downside (to the stop) and an upside (to the target). Dividing the upside by the downside gives the ratio. Traders often say "1:2", meaning they risk ₹1 to try to make ₹2.</p>
+<h2>Example</h2>
+<p>Buy at ₹1,200, stop ₹1,185 (risk ₹15), target ₹1,230 at the next resistance (reward ₹30). <strong>R:R = 30 ÷ 15 = 2, or 1:2.</strong> Break-even win rate before costs = 1 ÷ 3 ≈ 33%.</p>
+<p>If the nearest resistance were at ₹1,210 instead, R:R would be only 0.67 — many traders would skip that trade.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Picking a far target just to make the ratio look good.</li>
+<li>Ignoring costs, which reduce the reward and increase the risk on every trade.</li>
+<li>Treating risk-reward as a forecast. It describes the plan, not the probability.</li>
+</ul>
+<div class="formula"><h2>The maths (optional)</h2><p>For a buy: <strong>R:R = (Target − Entry) ÷ (Entry − Stop)</strong></p>
+<p>Break-even win rate (before costs) = <strong>1 ÷ (1 + R:R)</strong>. At 1:2, you need to win more than 33% of trades.</p></div>
+
+<h2>Frequently asked questions</h2><details class="faq"><summary>Is 1:3 always better than 1:1?</summary><p>Not by itself. A far-away target is reached less often. What matters is the combination of win rate and reward-to-risk — the expectancy.</p></details><details class="faq"><summary>Where should the target be?</summary><p>Usually just before the next meaningful resistance (for a buy) or support (for a sell), where price has tended to stall.</p></details>
+<h2>Related concepts</h2><div class="related"><a href="/learn/concepts/stop-loss.html">Stop-loss</a><a href="/learn/concepts/position-sizing.html">Position sizing</a><a href="/learn/concepts/win-rate-and-expectancy.html">Win rate and expectancy</a><a href="/learn/concepts/support-and-resistance.html">Support and resistance</a></div>
+<p class="reviewed">Charts and live examples rebuilt 06 Dec 2026 from NIFTY 50 data.</p>
+<div class="disclaimer"><b>Educational analysis only — not investment advice.</b> This page is
+educational analysis based on public data and rule-based tests. It is not a recommendation to buy or sell any security, and the
+author is not a SEBI-registered investment adviser or research analyst. Data comes from public sources, may be delayed
+or wrong, and does not account for market holidays — always verify with your broker. Trading involves risk of loss.</div>
+</article></main>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "DefinedTerm", "name": "Risk-reward ratio", "description": "The risk-reward ratio compares how much you could lose on a trade (entry to stop-loss) with how much you aim to make (entry to target).", "inDefinedTermSet": "Trading concepts \u2014 Quote Studio Pro"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is 1:3 always better than 1:1?", "acceptedAnswer": {"@type": "Answer", "text": "Not by itself. A far-away target is reached less often. What matters is the combination of win rate and reward-to-risk \u2014 the expectancy."}}, {"@type": "Question", "name": "Where should the target be?", "acceptedAnswer": {"@type": "Answer", "text": "Usually just before the next meaningful resistance (for a buy) or support (for a sell), where price has tended to stall."}}]}]}</script>
+<div class="tip" id="tip"></div><script>(function(){var t=document.getElementById('tip');
+function show(el,x,y){t.textContent=el.getAttribute('data-tip');t.style.opacity=1;
+t.style.left=Math.min(x+12,window.innerWidth-220)+'px';t.style.top=(y-36)+'px'}
+document.querySelectorAll('[data-tip]').forEach(function(el){
+el.addEventListener('mousemove',function(e){show(el,e.clientX,e.clientY)});
+el.addEventListener('mouseleave',function(){t.style.opacity=0});
+el.addEventListener('touchstart',function(e){var p=e.touches[0];show(el,p.clientX,p.clientY)},{passive:true});});})();</script>
+<footer>Education only · built from public market data</footer></body></html>
