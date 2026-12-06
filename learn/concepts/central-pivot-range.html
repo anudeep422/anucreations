@@ -88,7 +88,7 @@ text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(15
 .kicker{color:#c4b5fd;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .lede{font-size:clamp(18px,3vw,21px);line-height:1.5;margin:8px 0 16px}
 .simple{background:var(--card);border-left:4px solid var(--primary);border-radius:0 14px 14px 0;padding:14px 18px;margin:16px 0;font-size:17px;line-height:1.6}
-.simple b{display:block;color:#c4b5fd;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.simple > b{display:block;color:#c4b5fd;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .takeaways{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.4);border-radius:14px;padding:12px 18px;margin:16px 0}
 .takeaways h2{margin:4px 0 6px;font-size:16px}
 .formula{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:16px 0}
@@ -120,6 +120,15 @@ border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--text);tran
 .tip{position:fixed;pointer-events:none;background:#0b1222;border:1px solid var(--line);color:var(--text);
 font-size:12px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:9}
 .reviewed{color:var(--dim);font-size:12px;margin-top:20px}
+
+.tested{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:18px 0}
+.tested h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.verdict-chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 11px;border:1px solid}
+.tested table td,.tested table th{white-space:normal}
+.tested .plain{font-size:15px;margin:8px 0}
+.groups{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:16px 0}
+.group{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--g);border-radius:12px;padding:12px 14px}
+.group b{display:block;margin-bottom:4px}.group span{font-size:13px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -151,8 +160,9 @@ font-size:12px;padding:6px 9px;border-radius:8px;opacity:0;transition:opacity .1
 tests: |
   We used CPR width as a day-type filter on 9 years of NIFTY 5-minute data. Days with a narrow CPR did have bigger moves, and <strong>skipping wide-CPR days removed most of the losses</strong> that a simple Heikin Ashi system suffered. It cut losing days from about 83% to 23% in the unseen test period. See <a href="/market/heikin-ashi-vs-srt.html">the research</a> and <a href="/market/">today's trend or range day</a>.</li>
 </ul>
-<div class="formula"><h2>The maths (optional)</h2><p><strong>Pivot (P) = (H + L + C) ÷ 3</strong>
-<strong>BC = (H + L) ÷ 2</strong>
+
+<div class="formula"><h2>The maths (optional)</h2><p><strong>Pivot (P) = (H + L + C) ÷ 3</strong><br />
+<strong>BC = (H + L) ÷ 2</strong><br />
 <strong>TC = 2P − BC</strong> (if TC comes out below BC, swap them)</p>
 <p>Width % = (TC − BC) ÷ P × 100. Compare it with the last 60 days to judge narrow or wide.</p></div>
 

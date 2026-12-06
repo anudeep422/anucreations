@@ -359,6 +359,57 @@ def backtesting():
     return svg(W, 235, b, "Backtesting fairly: tune on old data, test once on unseen data, then paper trade forward")
 
 
+def supertrend():
+    W, H = 760, 300
+    up = [(40, 200), (90, 180), (140, 190), (190, 160), (240, 150), (290, 130), (330, 140)]
+    dn = [(330, 140), (370, 175), (420, 200), (470, 190), (520, 215), (570, 230), (620, 222), (680, 240)]
+    st_up = [(40, 232), (90, 222), (140, 222), (190, 200), (240, 190), (290, 172), (330, 172)]
+    st_dn = [(370, 120), (420, 132), (470, 132), (520, 160), (570, 175), (620, 175), (680, 190)]
+    b = path(up + dn[1:]) + path(st_up, UP, 3) + path(st_dn, DOWN, 3) + dot(370, 175, DOWN, 7)
+    b += (t(60, 252, "Line below price = uptrend", UP, 12, weight=700) +
+          t(470, 112, "Line above price = downtrend", DOWN, 12, weight=700) +
+          t(382, 200, "Close through the line → flip", TEXT, 12, weight=600) +
+          t(40, 285, "The line keeps an ATR-based distance and only flips when price clearly breaks it.", DIM, 12))
+    return svg(W, H + 5, b, "Supertrend: a trailing line that flips sides when the trend breaks")
+
+
+def bollinger():
+    W, H = 760, 300
+    n = 90
+    x = np.linspace(0, 1, n)
+    vol = np.where(x < 0.45, 6, np.where(x < 0.6, 2.5, 9))
+    rng = np.random.default_rng(3)
+    mid = 150 - np.where(x < 0.6, 10 * np.sin(x * 12), 10 * np.sin(7.2) + (x - 0.6) * 260)
+    price = mid + rng.normal(0, 1, n) * vol * 0.6
+    xs = np.linspace(40, 680, n)
+    upper, lower = mid - 2 * vol, mid + 2 * vol
+    band = "M" + " L".join(f"{a:.1f},{u:.1f}" for a, u in zip(xs, upper)) + " L" + " L".join(
+        f"{a:.1f},{l_:.1f}" for a, l_ in zip(xs[::-1], lower[::-1])) + " Z"
+    b = f'<path d="{band}" fill="{LEVF}" stroke="none"/>'
+    b += path(list(zip(xs, upper)), LEVEL, 1.6) + path(list(zip(xs, lower)), LEVEL, 1.6) + path(list(zip(xs, mid)), DIM, 1.4)
+    b += path(list(zip(xs, price)), PRICE, 2)
+    b += (t(360, 104, "Squeeze: calm market", LEVEL, 12, "middle", 700) +
+          t(560, 60, "Price can ride the band", UP, 12, weight=700) +
+          t(40, 285, "Wide band = jumpy market · narrow band = calm. A band touch alone is not a signal.", DIM, 12))
+    return svg(W, H + 5, b, "Bollinger Bands widen when prices are jumpy and narrow when they are calm")
+
+
+def stochastic():
+    W = 760
+    b = t(20, 30, "Where is the close within the last 14 candles' range?", TEXT, 15, weight=700)
+    for i, (pct, label, col) in enumerate([(92, "Close near the top → about 92 (\u201coverbought\u201d)", DOWN),
+                                           (50, "Close in the middle → about 50", DIM),
+                                           (12, "Close near the bottom → about 12 (\u201coversold\u201d)", UP)]):
+        y = 60 + i * 70
+        b += rect(20, y, 360, 34, "#172033", 8, "#334155")
+        b += rect(20 + 360 * 0.8, y, 360 * 0.2, 34, DOWNF, 0) + rect(20, y, 360 * 0.2, 34, UPF, 0)
+        b += line(20 + pct / 100 * 360, y - 6, 20 + pct / 100 * 360, y + 40, col, 3)
+        b += t(400, y + 22, label, col if col != DIM else TEXT, 13, weight=600)
+    b += t(20, 278, "Lowest low", DIM, 11) + t(380, 278, "Highest high", DIM, 11, "end")
+    b += t(20, 300, "It measures how stretched price is — not where it goes next.", DIM, 12)
+    return svg(W, 315, b, "Stochastic: the close's position inside the recent high-low range, from 0 to 100")
+
+
 DIAGRAMS = {
     "stop-loss": stop_loss, "position-sizing": position_sizing, "risk-reward-ratio": risk_reward,
     "win-rate-and-expectancy": win_rate, "profit-factor": profit_factor, "drawdown": drawdown,
@@ -366,6 +417,7 @@ DIAGRAMS = {
     "central-pivot-range": cpr, "moving-average": moving_average, "relative-strength-index": rsi_gauge,
     "macd": macd, "average-true-range": atr, "vwap": vwap, "opening-range": opening_range,
     "heikin-ashi": heikin_ashi, "backtesting": backtesting,
+    "supertrend": supertrend, "bollinger-bands": bollinger, "stochastic-oscillator": stochastic,
 }
 
 
