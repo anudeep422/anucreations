@@ -29,7 +29,47 @@ TESTED_CSS = """
 
 def load(ma: Path) -> dict | None:
     f = ma / "indicator_stats.json"
-    return json.loads(f.read_text()) if f.exists() else None
+    if not f.exists():
+        return None
+    data = json.loads(f.read_text())
+    lf = ma / "reports" / "signal_journal_summary.json"
+    data["live"] = json.loads(lf.read_text()) if lf.exists() else None
+    return data
+
+
+def live_rows(key: str, data: dict) -> str:
+    """Table rows for live paper-trading results of one signal (both versions)."""
+    live = (data.get("live") or {}).get("signals", {}).get(key)
+    if not live:
+        return ""
+    rows = ""
+    for var, lab in (("plain", "Every signal"), ("day_filter", "Trend days only")):
+        v = live.get(var, {})
+        n = v.get("trades", 0)
+        if not n:
+            rows += f"<tr><td>{lab}</td><td class='num'>0</td><td class='num'>–</td><td class='num'>–</td><td class='num'>–</td></tr>"
+            continue
+        pf = v.get("profit_factor")
+        rows += (f"<tr><td>{lab}</td><td class='num'>{n}</td><td class='num'>{v['win_rate']:.0f}%</td>"
+                 f"<td class='num'>{pf:.2f}</td><td class='num'>{v['total_net_pct']:+.2f}%</td></tr>" if pf is not None else
+                 f"<tr><td>{lab}</td><td class='num'>{n}</td><td class='num'>{v['win_rate']:.0f}%</td><td class='num'>–</td>"
+                 f"<td class='num'>{v['total_net_pct']:+.2f}%</td></tr>")
+    return rows
+
+
+def live_block(key: str, data: dict) -> str:
+    live = data.get("live")
+    if not live:
+        return ('<p class="small muted" style="margin:10px 0 0"><b>Live paper trading:</b> starts on the first trading day after '
+                '7 Dec 2026 — every signal is recorded after each close and shown here.</p>')
+    rows = live_rows(key, data)
+    s = live["signals"].get(key, {})
+    n = s.get("plain", {}).get("trades", 0)
+    note = ("Too early to judge — wait for 30+ trades." if n < 30 else "Compare with the backtest above: similar = the test holds up.")
+    return (f'<h3 style="margin:14px 0 4px;font-size:15px">Live paper trading since {esc(live["start"])}</h3>'
+            f'<p class="small muted" style="margin:0 0 6px">Recorded after every close, never edited. {live["days_recorded"]} trading days so far. {note}</p>'
+            f'<div class="scroll"><table><thead><tr><th>Version</th><th class="num">Trades</th><th class="num">Win rate</th>'
+            f'<th class="num">Profit factor after costs</th><th class="num">Net after costs</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
 def _chip(v: str) -> str:
@@ -78,6 +118,7 @@ judged on {data['split'][:4]}–{data['data_to'][:4]}. Textbook settings, never 
 <div class="scroll"><table><thead><tr><th>Version</th><th class="num">Trades a day</th><th class="num">Win rate</th>
 <th class="num">Profit factor before costs</th><th class="num">Profit factor after costs</th><th class="num">Net after costs</th><th>Verdict</th></tr></thead>
 <tbody>{rows}</tbody></table></div>
+{live_block(key, data)}
 <p class="small muted" style="margin:8px 0 0">Profit factor above 1 = made money. "Trend days only" trades just on days with a narrow
 <a href="/learn/concepts/central-pivot-range.html">CPR</a>. <a href="/learn/tested.html">Compare all tested indicators →</a></p>
 </section>"""
@@ -164,6 +205,7 @@ money machine — the biggest difference came from <b>trading less</b> and <b>sk
 <tbody>{rows}</tbody></table></div>
 <p class="small muted">PF = profit factor (money made ÷ money lost; above 1 made money). "Trend days only" = trading just on days
 with a narrow CPR.</p>
+{live_section(data)}
 <h2>How we tested</h2>
 <ul class="clean">
  <li><b>Data:</b> NIFTY 50 5-minute candles, {data['data_from']} to {data['data_to']}; results shown for {data['split'][:4]} onward.</li>
@@ -178,3 +220,28 @@ with a narrow CPR.</p>
 {tip_js}
 <footer>Education only · built from public market data · updated {esc(data['generated'][:10])}</footer></body></html>
 """
+
+
+def live_section(data: dict) -> str:
+    live = data.get("live")
+    if not live:
+        return ('<h2>Live paper trading</h2><p>Starting on the first trading day after 7 Dec 2026, every signal above is '
+                'paper-traded on NIFTY after each close and recorded here — wins and losses, never edited. This checks the '
+                'backtest on data nobody has seen yet.</p>')
+    rows = ""
+    for key, r in data["signals"].items():
+        v = live["signals"].get(key, {}).get("plain", {})
+        n = v.get("trades", 0)
+        pf = v.get("profit_factor")
+        win = f"{v['win_rate']:.0f}%" if n else "–"
+        net = f"{v['total_net_pct']:+.2f}%" if n else "–"
+        lpf = f"{pf:.2f}" if pf is not None else "–"
+        bpf = r["plain"]["test"].get("profit_factor") or 0
+        rows += (f"<tr><td><a href='/learn/concepts/{r['concept']}.html'>{esc(r['name'])}</a></td><td class='num'>{n}</td>"
+                 f"<td class='num'>{win}</td><td class='num'>{lpf}</td><td class='num'>{net}</td><td class='num'>{bpf:.2f}</td></tr>")
+    return (f'<h2>Live paper trading since {esc(live["start"])}</h2>'
+            f'<p class="small muted">Every signal (every-signal version), recorded after each close on NIFTY, never edited. '
+            f'{live["days_recorded"]} trading days so far — judge only after 30+ trades per signal.</p>'
+            f'<div class="scroll"><table><thead><tr><th>Indicator</th><th class="num">Live trades</th><th class="num">Win rate</th>'
+            f'<th class="num">Live PF</th><th class="num">Live net</th><th class="num">Backtest PF</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>')
