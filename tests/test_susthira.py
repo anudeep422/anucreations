@@ -192,3 +192,14 @@ def test_shiva_mantra_in_raga_and_telugu_title():
     assert lead and all(n.pitch % 12 in raga for n in lead)
     assert {"tanpura", "om", "conch", "bell", "drums"} <= {t.name for t in piece.tracks}
     assert _runs("ఓం నమః శివాయ · Om") == [("ఓం నమః శివాయ ", True), ("· Om", False)]
+
+
+def test_432_hz_tuning():
+    import numpy as np
+    r = generate("meditation", seed=4, raga="bhupali", tonic="A", minutes=1, tuning=432, piano=False, bowls=False)
+    x = r.audio[5 * r.sample_rate:45 * r.sample_rate].mean(1)
+    sp = np.abs(np.fft.rfft(x * np.hanning(len(x))))
+    f = np.fft.rfftfreq(len(x), 1 / r.sample_rate)
+    band = (f > 200) & (f < 230)
+    assert abs(f[band][np.argmax(sp[band])] - 216.0) < 1.0               # A3 at A4 = 432 Hz
+    assert r.piece.settings["tuning"] == 432.0
