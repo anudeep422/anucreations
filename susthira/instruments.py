@@ -76,6 +76,7 @@ INSTRUMENTS: dict[str, Instrument] = {i.key: i for i in [
     _sf("tremolo_strings", 44, "Tremolo strings"),
     _sf("pizzicato", 45, "Pizzicato strings"),
     _sf("timpani", 47, "Timpani"),
+    _sf("taiko", 116, "Taiko / war drum"),
     _sf("strings", 48, "String ensemble"),
     _sf("slow_strings", 49, "Slow string ensemble"),
     _sf("choir", 52, "Choir 'aah'"),

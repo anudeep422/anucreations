@@ -9,7 +9,7 @@ on:
       style:
         description: "Style"
         type: choice
-        options: [relaxing, meditation, shiva, kids, adventure, fusion, song]
+        options: [relaxing, meditation, shiva, kids, adventure, fantasy, fusion, song]
         default: relaxing
       key:
         description: "Key (auto = choose for me)"

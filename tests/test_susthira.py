@@ -203,3 +203,12 @@ def test_432_hz_tuning():
     band = (f > 200) & (f < 230)
     assert abs(f[band][np.argmax(sp[band])] - 216.0) < 1.0               # A3 at A4 = 432 Hz
     assert r.piece.settings["tuning"] == 432.0
+
+
+@pytest.mark.parametrize("minutes", [2, 3, 5])
+def test_fantasy_style(minutes):
+    piece = compose("fantasy", seed=7, key="C", minutes=minutes)
+    assert abs(piece.length_seconds - minutes * 60) < 30 and piece.meter == 3
+    allowed = {(note_to_pc("C") + i) % 12 for i in get_scale("harmonic_minor").intervals} | {note_to_pc("A#")}
+    assert all(n.pitch % 12 in allowed for t in piece.tracks if t.instrument != "taiko" for n in t.notes)
+    assert {"cello_solo", "ostinato", "war_drums", "choir"} <= {t.name for t in piece.tracks}
