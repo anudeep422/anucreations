@@ -22,14 +22,14 @@ from susthira.rng import Rng                        # noqa: E402
 from susthira.samplelib import get_sampler          # noqa: E402
 from susthira.video import make_video               # noqa: E402
 
-KEY_PARAM = {"relaxing": "key", "kids": "key", "adventure": "key", "fusion": "key", "shiva": "key", "fantasy": "key", "meditation": "tonic", "song": "tonic"}
+KEY_PARAM = {"relaxing": "key", "kids": "key", "adventure": "key", "fusion": "key", "shiva": "key", "fantasy": "key", "village": "key", "meditation": "tonic", "song": "tonic"}
 COLOURS = {  # cover gradient (top, bottom)
     "relaxing": ((32, 58, 96), (168, 120, 150)), "meditation": ((40, 30, 70), (220, 150, 80)),
     "kids": ((255, 170, 60), (90, 200, 220)), "adventure": ((15, 25, 45), (150, 60, 40)),
-    "song": ((60, 30, 90), (230, 90, 120)), "fusion": ((70, 30, 20), (230, 150, 60)), "shiva": ((10, 15, 45), (90, 110, 170)), "fantasy": ((15, 15, 25), (110, 60, 50)),
+    "song": ((60, 30, 90), (230, 90, 120)), "fusion": ((70, 30, 20), (230, 150, 60)), "shiva": ((10, 15, 45), (90, 110, 170)), "fantasy": ((15, 15, 25), (110, 60, 50)), "village": ((90, 130, 90), (240, 200, 120)),
 }
 LABEL = {"relaxing": "Relaxing Piano", "meditation": "Meditation", "kids": "Kids Music",
-         "adventure": "Epic Adventure", "fusion": "Indian x Western Fusion", "shiva": "Shiva Devotional", "fantasy": "Epic Fantasy", "song": "Instrumental Song"}
+         "adventure": "Epic Adventure", "fusion": "Indian x Western Fusion", "shiva": "Shiva Devotional", "fantasy": "Epic Fantasy", "village": "Village Folk", "song": "Instrumental Song"}
 
 
 def parse_extra(text: str) -> dict:

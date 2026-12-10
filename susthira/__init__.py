@@ -54,7 +54,8 @@ def compose(style: str, seed: int = 1, **options) -> Piece:
 
 def generate(style: str, seed: int = 1, sample_rate: int = DEFAULT_SR,
              soundfont: str | None = None, real_samples: bool = True,
-             nature: str | None = None, nature_level: float = -12.0, tuning: float = 440.0, **options) -> Result:
+             nature: str | None = None, nature_level: float = -12.0, tuning: float = 440.0,
+             vintage: bool = False, **options) -> Result:
     """nature: 'rain', 'light_rain', 'heavy_rain', 'rain_thunder' or 'waves' under the
     music, `nature_level` dB below the music's loudness (it starts a little before
     the music and fades out after it).
@@ -68,6 +69,13 @@ def generate(style: str, seed: int = 1, sample_rate: int = DEFAULT_SR,
     if tuning != 440.0:
         audio = retune(audio, sample_rate, tuning, PRESETS[piece.mix_preset])
         piece.settings["tuning"] = tuning
+    if vintage and str(vintage).lower() not in ("false", "0", "no"):
+        from .mixer import limit, normalize_loudness
+        from .vintage import make_vintage
+        pr = PRESETS[piece.mix_preset]
+        audio = limit(normalize_loudness(make_vintage(audio, sample_rate, seed), sample_rate, pr["target_lufs"]),
+                      sample_rate, pr["ceiling_db"])
+        piece.settings["vintage"] = True
     if nature and nature != "none":
         audio = add_nature(audio, sample_rate, nature, PRESETS[piece.mix_preset], nature_level, seed)
         piece.settings.update(nature=nature, nature_level=nature_level)

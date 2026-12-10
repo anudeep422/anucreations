@@ -226,3 +226,13 @@ def test_hall_reverb_is_natural():
     assert np.allclose((ir ** 2).sum(axis=0), 1.0, atol=1e-3)            # unit energy per ear
     assert late < early * 0.01                                            # tail dies away
     assert abs(np.corrcoef(ir[:, 0], ir[:, 1])[0, 1]) < 0.3               # different in each ear (wide)
+
+
+def test_village_style_and_vintage():
+    import numpy as np
+    piece = compose("village", seed=3, key="D", minutes=3)
+    assert abs(piece.length_seconds - 180) < 30 and piece.meter == 6
+    raga = {(note_to_pc("D") + i) % 12 for i in get_scale("bhupali").intervals}
+    assert all(n.pitch % 12 in raga for n in piece.track("bansuri").notes)
+    r = generate("village", seed=3, minutes=0.6, vintage=True)
+    assert r.piece.settings["vintage"] is True and np.isfinite(r.audio).all()

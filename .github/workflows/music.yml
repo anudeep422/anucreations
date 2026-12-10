@@ -9,7 +9,7 @@ on:
       style:
         description: "Style"
         type: choice
-        options: [relaxing, meditation, shiva, kids, adventure, fantasy, fusion, song]
+        options: [relaxing, meditation, shiva, village, kids, adventure, fantasy, fusion, song]
         default: relaxing
       key:
         description: "Key (auto = choose for me)"
@@ -46,7 +46,7 @@ on:
         type: string
         default: ""
       extra:
-        description: "Extra options, e.g. raga=bhupali  scale=major  mood=happy  bells=xylophone"
+        description: "Extra options, e.g. raga=bhupali  mood=happy  tuning=432  vintage=true (old-record sound)"
         type: string
         default: ""
 
