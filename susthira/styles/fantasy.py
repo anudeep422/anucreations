@@ -61,9 +61,9 @@ def compose(rng: Rng, key: str = "C", minutes: float = 3.0, tempo: float = 86, t
         "horns": Track("horns", "french_horn", gain_db=-7, pan=0.1, reverb_send=0.45),
         "trumpets": Track("trumpets", "trumpet", gain_db=-10, pan=0.25, reverb_send=0.4),
         "low_brass": Track("low_brass", "trombone", gain_db=-11, pan=0.15, reverb_send=0.35),
-        "choir": Track("choir", "choir", gain_db=-8, pan=0.0, reverb_send=0.6),
+        "choir": Track("choir", "choir", gain_db=-15, pan=0.0, reverb_send=0.6),
         "timpani": Track("timpani", "timpani", gain_db=0, pan=-0.05, reverb_send=0.35),
-        "war_drums": Track("war_drums", "taiko", gain_db=-6, pan=0.05, reverb_send=0.4),
+        "war_drums": Track("war_drums", "taiko", gain_db=-12, pan=0.05, reverb_send=0.4),
     }
 
     for i, s in enumerate(sections):

@@ -42,7 +42,9 @@ def test_render_levels():
     r = generate("song", seed=1, minutes=0.5)
     assert r.audio.ndim == 2 and r.audio.shape[1] == 2
     peak_db = 20 * np.log10(np.abs(r.audio).max())
-    assert -1.5 < peak_db <= -0.99                             # limiter ceiling at -1 dBFS
+    from susthira.mixer import PRESETS
+    ceiling = PRESETS["song"]["ceiling_db"]
+    assert ceiling - 0.6 < peak_db <= ceiling + 0.01           # limiter ceilingFS
 
 
 @pytest.mark.parametrize("minutes", [2, 3, 6])
@@ -168,7 +170,8 @@ def test_generate_with_rain_keeps_loudness():
     import numpy as np
     import pyloudnorm as pyln
     r = generate("kids", seed=2, minutes=0.5, nature="rain")
-    assert abs(pyln.Meter(r.sample_rate).integrated_loudness(r.audio.astype(float)) - (-14.0)) < 0.5
+    from susthira.mixer import PRESETS
+    assert abs(pyln.Meter(r.sample_rate).integrated_loudness(r.audio.astype(float)) - PRESETS["kids"]["target_lufs"]) < 0.5
     assert np.abs(r.audio[: r.sample_rate // 2]).max() > 0                # rain is there before the music
     assert r.piece.settings["nature"] == "rain"
 
@@ -212,3 +215,14 @@ def test_fantasy_style(minutes):
     allowed = {(note_to_pc("C") + i) % 12 for i in get_scale("harmonic_minor").intervals} | {note_to_pc("A#")}
     assert all(n.pitch % 12 in allowed for t in piece.tracks if t.instrument != "taiko" for n in t.notes)
     assert {"cello_solo", "ostinato", "war_drums", "choir"} <= {t.name for t in piece.tracks}
+
+
+def test_hall_reverb_is_natural():
+    import numpy as np
+    from susthira.mixer import hall_impulse
+    ir = hall_impulse(44100, 2.8, 0.6)
+    energy = (ir ** 2).sum(axis=1)
+    early, late = energy[: 44100 // 2].sum(), energy[int(2.5 * 44100):].sum()
+    assert np.allclose((ir ** 2).sum(axis=0), 1.0, atol=1e-3)            # unit energy per ear
+    assert late < early * 0.01                                            # tail dies away
+    assert abs(np.corrcoef(ir[:, 0], ir[:, 1])[0, 1]) < 0.3               # different in each ear (wide)
