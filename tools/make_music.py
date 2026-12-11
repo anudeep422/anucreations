@@ -36,7 +36,7 @@ def parse_extra(text: str) -> dict:
     """'raga=bhupali scale=major' -> {'raga': 'bhupali', 'scale': 'major'}"""
     out = {}
     for k, v in re.findall(r"(\w+)\s*=\s*([^\s,;]+)", text or ""):
-        out[k] = int(v) if v.isdigit() else ({"true": True, "false": False}.get(v.lower(), v))
+        out[k] = int(v) if v.isdigit() else ({"true": True, "false": False, "none": None}.get(v.lower(), v))
     return out
 
 
