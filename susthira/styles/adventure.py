@@ -68,7 +68,7 @@ def compose(rng: Rng, key: str = "D", minutes: float = 2.0, tempo: float = 72,
         "low_brass": Track("low_brass", "trombone", gain_db=-11, pan=0.1, reverb_send=0.3),
         "tuba": Track("tuba", "tuba", gain_db=-8, pan=0.05, reverb_send=0.2),
         "tremolo": Track("tremolo", "tremolo_strings", gain_db=-9, pan=-0.1, reverb_send=0.35),
-        "choir": Track("choir", "choir", gain_db=-9, pan=0.0, reverb_send=0.5),
+        "choir": Track("choir", "choir", gain_db=-15, pan=0.0, reverb_send=0.5),
         "timpani": Track("timpani", "timpani", gain_db=-2, pan=-0.05, reverb_send=0.3),
         "perc": Track("perc", "drums", gain_db=-7, pan=0.0, reverb_send=0.3),
     }

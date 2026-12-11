@@ -82,9 +82,11 @@ def compose(rng: Rng, mood: str = "romantic", tonic: str = "D", minutes: float =
         prev_voicing = _piano(tracks["piano"], s, rng.child(f"piano{i}"), prev_voicing)
         _bass(tracks["bass"], s, nxt, rng.child(f"bass{i}"))
         _drums(tracks["drums"], s, nxt, rng.child(f"drums{i}"))
-        if s.name in ("chorus", "bridge") or (s.name == "outro" and s.energy > 0.4):
+        if s.name in ("chorus", "bridge", "break") or (s.name == "outro" and s.energy > 0.4):
             _pad(tracks["strings"], s)
-        if s.name in ("verse", "chorus", "bridge"):
+        if s.name == "break":                                   # interlude: the piano sings the verse tune
+            _melody(tracks["piano"], s, sc, tonic_pc, motifs["verse"], rng.child(f"mel{i}"), last=False)
+        elif s.name in ("verse", "chorus", "bridge"):
             _melody(tracks["lead"], s, sc, tonic_pc, motifs[s.name], rng.child(f"mel{i}"), last=False)
         elif s.name == "outro":
             _melody(tracks["lead"], s, sc, tonic_pc, motifs["chorus"], rng.child(f"mel{i}"), last=True)
@@ -113,25 +115,15 @@ def _plan_form(rng, sc, tonic_pc, minor, minutes, tempo, energy) -> list[Section
     def chords(prog, bars):
         return [diatonic_chord(sc, tonic_pc, prog[b % len(prog)]) for b in range(bars)]
 
-    # intro + outro + n x (verse 8 + chorus 8), a bridge for longer songs, final chorus
-    names = ["intro"]
-    body = target_bars - 8
-    pairs = max(1, round(body / 16))
-    for k in range(pairs):
-        names += ["verse", "chorus"]
-        if k == 1 and pairs >= 2 and body - 16 * pairs >= 4:
-            names += ["bridge"]
-    if pairs >= 2:
-        names += ["chorus"]
-    names += ["outro"]
+    names = _form_names(target_bars)
 
     sections, bar = [], 0
     for idx, n in enumerate(names):
         bars = 4 if n in ("intro", "outro") else 8
-        prog = {"verse": verse_prog, "bridge": bridge_prog}.get(n, chorus_prog)
+        prog = {"verse": verse_prog, "break": verse_prog, "bridge": bridge_prog}.get(n, chorus_prog)
         if n == "intro":
             prog = verse_prog
-        e = {"intro": 0.25, "verse": 0.5, "chorus": 0.85, "bridge": 0.6, "outro": 0.35}[n]
+        e = {"intro": 0.25, "verse": 0.5, "chorus": 0.85, "bridge": 0.6, "break": 0.55, "outro": 0.35}[n]
         # later sections build up a little
         e = min(1.0, e * (0.75 + 0.5 * energy) + 0.04 * idx)
         sections.append(Section(n, bar, bars, chords(prog, bars), e))
@@ -139,6 +131,42 @@ def _plan_form(rng, sc, tonic_pc, minor, minutes, tempo, energy) -> list[Section
     # final bar of the outro resolves to the tonic chord
     sections[-1].chords[-1] = diatonic_chord(sc, tonic_pc, 0)
     return sections
+
+
+def _form_names(target_bars: int) -> list[str]:
+    """Section order sized to the requested length (sections are 8 bars, intro/outro 4).
+
+    Short songs: intro, verse/chorus pairs, an optional bridge and a final chorus.
+    Long songs (about 3.5 min and more) get a fuller pop-song shape with variety:
+    intro V C V C [interlude] [V C] bridge C [final C] outro - the interlude is the
+    verse tune played by the piano while the lead rests."""
+    if target_bars < 64:
+        names = ["intro"]
+        body = target_bars - 8
+        pairs = max(1, round(body / 16))
+        for k in range(pairs):
+            names += ["verse", "chorus"]
+            if k == 1 and pairs >= 2 and body - 16 * pairs >= 4:
+                names += ["bridge"]
+        if pairs >= 2:
+            names += ["chorus"]
+        return names + ["outro"]
+    names = ["intro", "verse", "chorus", "verse", "chorus", "bridge", "chorus", "outro"]
+    size = lambda ns: sum(4 if n in ("intro", "outro") else 8 for n in ns)   # noqa: E731
+    def before(ns, anchor, extra, last=False):
+        i = (len(ns) - 1 - ns[::-1].index(anchor)) if last else ns.index(anchor)
+        return ns[:i] + extra + ns[i:]
+
+    additions = [lambda ns: before(ns, "bridge", ["break"]),              # interlude before the bridge
+                 lambda ns: before(ns, "outro", ["chorus"]),              # a final, biggest chorus
+                 lambda ns: before(ns, "bridge", ["verse", "chorus"]),    # a third verse and chorus
+                 lambda ns: before(ns, "chorus", ["break"], last=True),   # quiet moment before the last chorus
+                 lambda ns: before(ns, "break", ["verse", "chorus"])]
+    for add in additions:
+        trial = add(names)
+        if abs(size(trial) - target_bars) < abs(size(names) - target_bars):
+            names = trial
+    return names
 
 
 # --------------------------------------------------------------------------- melody
@@ -214,7 +242,7 @@ def _piano(track: Track, s: Section, rng: Rng, prev: list[int] | None) -> list[i
             pattern = [root, voicing[0], voicing[1], voicing[-1]]
             for i, p in enumerate(pattern):
                 track.add(p, t0 + i, 3.5 - i * 0.5, 52 + accent_pattern(i))
-        elif s.name == "verse":
+        elif s.name in ("verse", "break"):
             pattern = [root, root + 7, voicing[0], voicing[1], voicing[-1], voicing[1], voicing[0], root + 7]
             for i, p in enumerate(pattern):
                 track.add(p, t0 + i * 0.5, 0.9, 56 + accent_pattern(i * 0.5) // 2)
@@ -240,7 +268,7 @@ def _bass(track: Track, s: Section, nxt: Section | None, rng: Rng) -> None:
         if s.name == "outro":
             track.add(root, t0, 3.8 if b < s.bars - 1 else 6.0, vel - 10)
             continue
-        if s.name == "verse":
+        if s.name in ("verse", "break"):
             track.add(root, t0, 1.9, vel)
             track.add(root if rng.chance(0.6) else fifth, t0 + 2, 1.4, vel - 8)
         else:
@@ -275,7 +303,7 @@ def _drums(track: Track, s: Section, nxt: Section | None, rng: Rng) -> None:
             continue
         if b == 0 and s.name in ("chorus", "bridge"):
             track.add(D.CRASH, t0, 2, 92)
-        soft = s.name == "verse"
+        soft = s.name in ("verse", "break")
         for i in range(8):                               # hi-hat eighths
             onset = i * 0.5
             vel = (56 if soft else 66) + accent_pattern(onset) // 2
