@@ -3,29 +3,64 @@ bus compression, loudness normalisation and limiting."""
 from __future__ import annotations
 
 import numpy as np
-from pedalboard import (Compressor, HighpassFilter, HighShelfFilter, LowShelfFilter, Pedalboard,
-                        Reverb)
+from pedalboard import Compressor, HighpassFilter, HighShelfFilter, LowShelfFilter, Pedalboard
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 
 from .model import Piece
 
 PRESETS = {
-    "song": dict(room_size=0.55, damping=0.5, reverb_width=1.0, predelay_ms=20,
-                 comp_threshold=-16.0, comp_ratio=2.5, target_lufs=-14.0, ceiling_db=-1.0),
-    "meditation": dict(room_size=0.92, damping=0.35, reverb_width=1.0, predelay_ms=45,
-                       comp_threshold=-22.0, comp_ratio=1.5, target_lufs=-18.0, ceiling_db=-2.0),
-    # warm, spacious piano music: high frequencies rolled off, light compression
-    "relaxing": dict(room_size=0.82, damping=0.6, reverb_width=1.0, predelay_ms=30,
-                     comp_threshold=-24.0, comp_ratio=1.4, target_lufs=-16.0, ceiling_db=-1.5,
-                     high_shelf_db=-9.0, high_shelf_hz=2000),
-    # bright, clear and punchy for children's music
-    "kids": dict(room_size=0.4, damping=0.5, reverb_width=0.9, predelay_ms=15,
-                 comp_threshold=-18.0, comp_ratio=2.0, target_lufs=-14.0, ceiling_db=-1.0,
-                 high_shelf_db=1.5, high_shelf_hz=5000),
-    # big concert hall for orchestral music
-    "orchestral": dict(room_size=0.85, damping=0.45, reverb_width=1.0, predelay_ms=25,
-                       comp_threshold=-18.0, comp_ratio=2.0, target_lufs=-14.0, ceiling_db=-1.0),
+    # target_lufs: quieter than pop masters, so real swells (soft -> loud) survive.
+    # hall: natural convolution reverb (decay = seconds for the echo to die away).
+    "song": dict(wet_db=-8.0, hall=1.8, hall_damp=0.55, predelay_ms=20,
+                 comp_threshold=-18.0, comp_ratio=1.6, target_lufs=-16.0, ceiling_db=-1.5),
+    "meditation": dict(wet_db=-4.0, hall=3.6, hall_damp=0.6, predelay_ms=45,
+                       comp_threshold=-26.0, comp_ratio=1.15, target_lufs=-20.0, ceiling_db=-3.0),
+    # warm, spacious piano music: high frequencies rolled off, almost no compression
+    "relaxing": dict(wet_db=-6.0, hall=2.6, hall_damp=0.65, predelay_ms=30,
+                     comp_threshold=-26.0, comp_ratio=1.15, target_lufs=-18.0, ceiling_db=-2.0,
+                     high_shelf_db=-6.0, high_shelf_hz=2500),
+    # bright and clear for children's music
+    "kids": dict(wet_db=-9.0, hall=1.1, hall_damp=0.5, predelay_ms=15,
+                 comp_threshold=-20.0, comp_ratio=1.6, target_lufs=-15.0, ceiling_db=-1.5,
+                 high_shelf_db=1.0, high_shelf_hz=5000),
+    # concert hall for orchestral music: long, smooth tail, wide dynamics
+    "orchestral": dict(wet_db=-7.0, hall=2.8, hall_damp=0.6, predelay_ms=25,
+                       comp_threshold=-22.0, comp_ratio=1.25, target_lufs=-18.0, ceiling_db=-2.0),
 }
+
+
+_IR_CACHE: dict = {}
+
+
+def hall_impulse(sr: int, decay: float, damp: float = 0.6, seed: int = 7) -> np.ndarray:
+    """Synthetic concert-hall response: a few early reflections, then a dense,
+    smooth tail whose high frequencies die away faster than the lows (like a
+    real room), slightly different in each ear. Normalised to unit energy."""
+    key = (sr, round(decay, 2), round(damp, 2))
+    if key in _IR_CACHE:
+        return _IR_CACHE[key]
+    from scipy.signal import butter, sosfilt
+    rng = np.random.default_rng(seed)
+    n = int(sr * decay * 1.4)
+    t = np.arange(n) / sr
+    ir = np.zeros((n, 2), np.float64)
+    for c in range(2):
+        noise = rng.normal(0, 1, n)
+        low = sosfilt(butter(2, 1800, "lowpass", fs=sr, output="sos"), noise)
+        high = noise - low
+        env_low = np.exp(-6.9 * t / decay)                    # -60 dB at `decay` seconds
+        env_high = np.exp(-6.9 * t / (decay * (1 - damp) + 0.05))
+        tail = low * env_low + high * env_high * 0.6
+        fade_in = np.clip(t / 0.03, 0, 1) ** 2                # tail builds up over 30 ms
+        ir[:, c] = tail * fade_in
+        for ms, g in ((7, 0.5), (13, 0.35), (19, 0.3), (27, 0.22), (38, 0.16), (52, 0.12)):
+            k = int((ms + rng.uniform(-2, 2) + 3 * c) / 1000 * sr)
+            if k < n:
+                ir[k, c] += g * (1 if rng.random() < 0.5 else -1) * 8
+    ir /= np.sqrt((ir ** 2).sum(axis=0, keepdims=True)) + 1e-12
+    out = ir.astype(np.float32)
+    _IR_CACHE[key] = out
+    return out
 
 
 def _pan(stereo: np.ndarray, pan: float) -> np.ndarray:
@@ -54,15 +89,15 @@ def mix(piece: Piece, stems: dict[str, np.ndarray], sr: int) -> np.ndarray:
         dry += x
         send += x * np.float32(track.reverb_send)
 
-    # reverb bus with pre-delay; low end removed so the reverb does not get muddy
+    # reverb bus: pre-delay + a natural hall (convolution with a synthetic room response)
     d = int(p["predelay_ms"] / 1000 * sr)
     if d:
         send = np.concatenate([np.zeros((d, 2), np.float32), send[:-d]])
-    wet = _process(Pedalboard([
-        HighpassFilter(180),
-        Reverb(room_size=p["room_size"], damping=p["damping"], width=p["reverb_width"],
-               wet_level=1.0, dry_level=0.0),
-    ]), send, sr)
+    send = _process(Pedalboard([HighpassFilter(160)]), send, sr)
+    ir = hall_impulse(sr, p["hall"], p["hall_damp"])
+    from scipy.signal import oaconvolve
+    wet = np.stack([oaconvolve(send[:, c], ir[:, c])[:length] for c in range(2)], axis=1).astype(np.float32)
+    wet *= np.float32(10 ** (p.get("wet_db", -6.0) / 20))
     master = dry + wet
 
     master = _process(Pedalboard([

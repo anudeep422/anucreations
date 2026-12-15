@@ -76,9 +76,11 @@ INSTRUMENTS: dict[str, Instrument] = {i.key: i for i in [
     _sf("tremolo_strings", 44, "Tremolo strings"),
     _sf("pizzicato", 45, "Pizzicato strings"),
     _sf("timpani", 47, "Timpani"),
+    _sf("taiko", 116, "Taiko / war drum"),
     _sf("strings", 48, "String ensemble"),
     _sf("slow_strings", 49, "Slow string ensemble"),
     _sf("choir", 52, "Choir 'aah'"),
+    _sf("reed_organ", 20, "Reed organ (harmonium-like)"),
     _sf("orchestra_hit", 55, "Orchestra hit"),
     # brass
     _sf("trumpet", 56, "Trumpet"),
@@ -90,6 +92,8 @@ INSTRUMENTS: dict[str, Instrument] = {i.key: i for i in [
     _sf("flute", 73, "Flute (used for bansuri lines)"),
     _sf("pan_flute", 75, "Pan flute"),
     _sf("shakuhachi", 77, "Shakuhachi"),
+    _sf("whistle", 78, "Whistle (cowboy whistling)"),
+    _sf("harmonica", 22, "Harmonica"),
     _sf("shehnai", 111, "Shehnai"),
     # pads
     _sf("pad_new_age", 88, "New-age pad"),
@@ -126,6 +130,12 @@ class Drum:
     CRASH = 49
     RIDE = 51
     SHAKER = 70  # maracas
+    HIGH_BONGO = 60
+    LOW_BONGO = 61
+    MUTE_CONGA = 62
+    HIGH_CONGA = 63
+    LOW_CONGA = 64
     TAMBOURINE = 54
     COWBELL = 56
     TRIANGLE = 81
+    MUTE_TRIANGLE = 80

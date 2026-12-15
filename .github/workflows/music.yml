@@ -9,7 +9,7 @@ on:
       style:
         description: "Style"
         type: choice
-        options: [relaxing, meditation, kids, adventure, song]
+        options: [relaxing, meditation, shiva, village, kids, adventure, fantasy, fusion, song]
         default: relaxing
       key:
         description: "Key (auto = choose for me)"
@@ -32,8 +32,21 @@ on:
         description: "Title (empty = automatic)"
         type: string
         default: ""
+      nature:
+        description: "Nature sound under the music"
+        type: choice
+        options: [none, rain, light_rain, heavy_rain, rain_thunder, waves]
+        default: none
+      video:
+        description: "Make an MP4 video with rolling images (adds ~1 min per 2 min of music)"
+        type: boolean
+        default: true
+      images:
+        description: "Your pictures: a folder in this repo, e.g. images/temple (empty = painted scenery)"
+        type: string
+        default: ""
       extra:
-        description: "Extra options, e.g. raga=bhupali  scale=major  mood=happy  bells=xylophone"
+        description: "Extra options, e.g. raga=bhupali  mood=happy  tuning=432  vintage=true (old-record sound)"
         type: string
         default: ""
 
@@ -47,7 +60,7 @@ concurrency:
 jobs:
   create:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     env:
       STYLE: ${{ inputs.style || 'kids' }}
       KEY: ${{ inputs.key || 'auto' }}
@@ -56,6 +69,9 @@ jobs:
       SEED: ${{ inputs.seed || '0' }}
       TITLE: ${{ inputs.title }}
       EXTRA: ${{ inputs.extra }}
+      VIDEO: ${{ inputs.video || false }}
+      NATURE: ${{ inputs.nature || 'none' }}
+      IMAGES: ${{ inputs.images }}
     steps:
       - uses: actions/checkout@v4
 
@@ -79,16 +95,29 @@ jobs:
           path: ~/.cache/susthira/samples
           key: susthira-samples-${{ hashFiles('susthira/samplelib.py') }}
 
-      - name: Build real-instrument library (first run only, ~5 min)
+      - name: Get real-instrument library (first run only)
         if: steps.samples.outputs.cache-hit != 'true'
         run: |
           python -m susthira.samplelib install
           rm -rf ~/.cache/susthira/sources
 
+      - name: Share the ready-made library for Colab (once)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(python -c "from susthira.samplelib import PACK_VERSION; print(PACK_VERSION)")
+          if ! gh release view "samples-$V" > /dev/null 2>&1; then
+            python -m susthira.samplelib pack "pack/susthira-samples-$V.tar"
+            gh release create "samples-$V" "pack/susthira-samples-$V.tar" --prerelease --target "${{ github.sha }}" \
+              --title "Instrument samples $V (for Colab and Create music)" \
+              --notes "Ready-made real-instrument library for the Susthira music generator, downloaded automatically by python -m susthira.samplelib install. Recordings: VSCO 2 Community Edition and VCSL by Versilian Studios (CC0 / public domain). Please credit Versilian Studios; do not sell the samples on their own."
+          fi
+
       - name: Make the music
         run: |
           python tools/make_music.py --style "$STYLE" --key "$KEY" --minutes "$MINUTES" \
-            --playlist "$PLAYLIST" --seed "$SEED" --title "$TITLE" --extra "$EXTRA" --out dist
+            --playlist "$PLAYLIST" --seed "$SEED" --title "$TITLE" --extra "$EXTRA" \
+            --video "$VIDEO" --images "$IMAGES" --nature "$NATURE" --out dist
 
       - name: Publish as a GitHub Release
         env:

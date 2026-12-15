@@ -42,7 +42,9 @@ def test_render_levels():
     r = generate("song", seed=1, minutes=0.5)
     assert r.audio.ndim == 2 and r.audio.shape[1] == 2
     peak_db = 20 * np.log10(np.abs(r.audio).max())
-    assert -1.5 < peak_db <= -0.99                             # limiter ceiling at -1 dBFS
+    from susthira.mixer import PRESETS
+    ceiling = PRESETS["song"]["ceiling_db"]
+    assert ceiling - 0.6 < peak_db <= ceiling + 0.01           # limiter ceilingFS
 
 
 @pytest.mark.parametrize("minutes", [2, 3, 6])
@@ -123,3 +125,114 @@ def test_midi_carries_meter_key_and_raga(tmp_path):
     assert abs([x.tempo for x in a if x.type == "set_tempo"][0] - 60e6 / 108) < 2   # 216 eighths = 108 quarters
     assert [x.key for x in a if x.type == "key_signature"] == ["Dm"]
     assert [x.text for x in m if x.type == "text"] == ["susthira:key=C#;scale=kalyani"]   # Studio's name for Yaman
+
+
+@pytest.mark.parametrize("minutes", [1.5, 2.5, 4])
+def test_fusion_style(minutes):
+    piece = compose("fusion", seed=21, key="E", minutes=minutes)
+    assert abs(piece.length_seconds - minutes * 60) < 30
+    raga = {(note_to_pc("E") + i) % 12 for i in get_scale("keeravani").intervals}
+    for name in ("sitar", "west"):
+        notes = piece.track(name).notes
+        long_notes = [n for n in notes if n.duration > 0.3]          # grace notes may sit outside
+        assert long_notes and all(n.pitch % 12 in raga for n in long_notes)
+    assert {"tanpura", "sitar", "guitar", "drums"} <= {t.name for t in piece.tracks}
+
+
+def test_scenes_and_picture_loading(tmp_path):
+    from PIL import Image
+    from susthira.scenes import H, W, STYLE_SCENES, scenes_for
+    from susthira.video import load_images
+
+    for style in STYLE_SCENES:
+        im = scenes_for(style, 1, seed=3)[0]
+        assert im.size == (W, H) and len(set(im.resize((32, 18)).getdata())) > 20   # a real picture, not flat
+    Image.new("RGB", (800, 1200), (200, 10, 10)).save(tmp_path / "tall.jpg")
+    (tmp_path / "notes.txt").write_text("not a picture")
+    pics = load_images(tmp_path)
+    assert len(pics) == 1 and pics[0].size == (W, H)                                 # cropped to 16:9
+
+
+@pytest.mark.parametrize("kind", ["rain", "rain_thunder", "waves"])
+def test_nature_sounds_continue_smoothly(kind):
+    import numpy as np
+    from susthira.nature import make_nature
+    sr = 44100
+    g = make_nature(kind, sr, 3)
+    a = np.concatenate([g.render(sr * 2) for _ in range(10)])           # 20 s in 2-second chunks
+    steps = np.abs(np.diff(a, axis=0)).max(axis=1)
+    joints = steps[[i * 2 * sr - 1 for i in range(1, 10)]]
+    assert np.isfinite(a).all() and a.std() > 0
+    assert joints.max() <= np.percentile(steps, 99.99)                  # no clicks where chunks meet
+
+
+def test_generate_with_rain_keeps_loudness():
+    import numpy as np
+    import pyloudnorm as pyln
+    r = generate("kids", seed=2, minutes=0.5, nature="rain")
+    from susthira.mixer import PRESETS
+    assert abs(pyln.Meter(r.sample_rate).integrated_loudness(r.audio.astype(float)) - PRESETS["kids"]["target_lufs"]) < 0.5
+    assert np.abs(r.audio[: r.sample_rate // 2]).max() > 0                # rain is there before the music
+    assert r.piece.settings["nature"] == "rain"
+
+
+def test_long_song_form_has_variety():
+    from susthira.styles.song import _form_names
+    names = _form_names(round(5 * 60 / (4 * 60 / 78)))                 # 5 minutes at 78 BPM
+    assert names[0] == "intro" and names[-1] == "outro" and "bridge" in names and "break" in names
+    assert names.index("break") > names.index("chorus")                 # interlude after the first chorus
+    assert names[-2] == "chorus"                                        # ends on a big chorus
+    p = compose("song", seed=27, mood="romantic", tonic="D", minutes=5)
+    assert abs(p.length_seconds - 300) < 20
+
+
+def test_shiva_mantra_in_raga_and_telugu_title():
+    from susthira.video import _runs
+    piece = compose("shiva", seed=1, key="C#", minutes=5)
+    assert abs(piece.length_seconds - 300) < 25
+    raga = {(note_to_pc("C#") + i) % 12 for i in get_scale("shivaranjani").intervals}
+    lead = [n for n in piece.track("bansuri").notes if n.duration > 0.3]
+    assert lead and all(n.pitch % 12 in raga for n in lead)
+    assert {"tanpura", "om", "conch", "bell", "drums"} <= {t.name for t in piece.tracks}
+    assert _runs("ఓం నమః శివాయ · Om") == [("ఓం నమః శివాయ ", True), ("· Om", False)]
+
+
+def test_432_hz_tuning():
+    import numpy as np
+    r = generate("meditation", seed=4, raga="bhupali", tonic="A", minutes=1, tuning=432, piano=False, bowls=False)
+    x = r.audio[5 * r.sample_rate:45 * r.sample_rate].mean(1)
+    sp = np.abs(np.fft.rfft(x * np.hanning(len(x))))
+    f = np.fft.rfftfreq(len(x), 1 / r.sample_rate)
+    band = (f > 200) & (f < 230)
+    assert abs(f[band][np.argmax(sp[band])] - 216.0) < 1.0               # A3 at A4 = 432 Hz
+    assert r.piece.settings["tuning"] == 432.0
+
+
+@pytest.mark.parametrize("minutes", [2, 3, 5])
+def test_fantasy_style(minutes):
+    piece = compose("fantasy", seed=7, key="C", minutes=minutes)
+    assert abs(piece.length_seconds - minutes * 60) < 30 and piece.meter == 3
+    allowed = {(note_to_pc("C") + i) % 12 for i in get_scale("harmonic_minor").intervals} | {note_to_pc("A#")}
+    assert all(n.pitch % 12 in allowed for t in piece.tracks if t.instrument != "taiko" for n in t.notes)
+    assert {"cello_solo", "ostinato", "war_drums", "choir"} <= {t.name for t in piece.tracks}
+
+
+def test_hall_reverb_is_natural():
+    import numpy as np
+    from susthira.mixer import hall_impulse
+    ir = hall_impulse(44100, 2.8, 0.6)
+    energy = (ir ** 2).sum(axis=1)
+    early, late = energy[: 44100 // 2].sum(), energy[int(2.5 * 44100):].sum()
+    assert np.allclose((ir ** 2).sum(axis=0), 1.0, atol=1e-3)            # unit energy per ear
+    assert late < early * 0.01                                            # tail dies away
+    assert abs(np.corrcoef(ir[:, 0], ir[:, 1])[0, 1]) < 0.3               # different in each ear (wide)
+
+
+def test_village_style_and_vintage():
+    import numpy as np
+    piece = compose("village", seed=3, key="D", minutes=3)
+    assert abs(piece.length_seconds - 180) < 30 and piece.meter == 6
+    raga = {(note_to_pc("D") + i) % 12 for i in get_scale("bhupali").intervals}
+    assert all(n.pitch % 12 in raga for n in piece.track("bansuri").notes)
+    r = generate("village", seed=3, minutes=0.6, vintage=True)
+    assert r.piece.settings["vintage"] is True and np.isfinite(r.audio).all()

@@ -70,7 +70,8 @@ STUDIO_SCALE = {"major": "major", "minor": "minor", "dorian": "kharaharapriya", 
                 "minor_pentatonic": "abheri", "yaman": "kalyani", "kalyani": "kalyani", "bhupali": "mohanam",
                 "mohanam": "mohanam", "bhairav": "mayamalavagowla", "mayamalavagowla": "mayamalavagowla",
                 "hamsadhwani": "hamsadhwani", "malkauns": "hindolam", "hindolam": "hindolam", "durga": "durga",
-                "shuddha_saveri": "durga", "kafi": "kharaharapriya", "kharaharapriya": "kharaharapriya"}
+                "shuddha_saveri": "durga", "kafi": "kharaharapriya", "kharaharapriya": "kharaharapriya",
+                "shivaranjani": "shivaranjani", "keeravani": "keeravani"}
 _STYLE_SCALE = {"kids": "major", "adventure": "minor"}
 
 
